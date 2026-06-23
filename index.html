@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>机动战士高达 - MOBILE SUIT GUNDAM</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <span class="logo-efsf">E.F.S.F.</span>
+                <span class="logo-divider">|</span>
+                <span class="logo-gundam">GUNDAM</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#home" class="nav-link active">首页</a></li>
+                <li><a href="#intro" class="nav-link">系列介绍</a></li>
+                <li><a href="#series" class="nav-link">主流作品</a></li>
+                <li><a href="#ms" class="nav-link">经典机体</a></li>
+            </ul>
+            <div class="nav-hamburger">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 英雄区 -->
+    <section id="home" class="hero">
+        <div class="hero-overlay"></div>
+        <div class="hero-grid"></div>
+        <div class="hero-content">
+            <div class="hero-badge">
+                <span class="badge-year">UC.0079</span>
+            </div>
+            <h1 class="hero-title">
+                <span class="title-line title-line-1">機動戦士</span>
+                <span class="title-line title-line-2">GUNDAM</span>
+            </h1>
+            <p class="hero-subtitle">MOBILE SUIT GUNDAM</p>
+            <div class="hero-divider">
+                <span class="divider-notch"></span>
+                <span class="divider-line"></span>
+                <span class="divider-notch"></span>
+            </div>
+            <p class="hero-desc">地球联邦与吉翁公国的战火中，少年阿姆罗·雷驾驶传说中的白色机动战士，<br>书写人类走向宇宙世纪的史诗篇章。</p>
+            <a href="#intro" class="hero-btn">
+                <span class="btn-text">探索更多</span>
+                <span class="btn-arrow">▸</span>
+            </a>
+        </div>
+        <div class="hero-ms-silhouette">
+            <!-- RX-78-2 头部 SVG 剪影 -->
+            <svg viewBox="0 0 200 280" class="gundam-silhouette">
+                <defs>
+                    <linearGradient id="heroGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" style="stop-color:#ffffff;stop-opacity:0.15"/>
+                        <stop offset="100%" style="stop-color:#cc0000;stop-opacity:0.05"/>
+                    </linearGradient>
+                </defs>
+                <!-- V-fin / 天线 -->
+                <polygon points="100,10 85,40 95,45 100,30 105,45 115,40" fill="white" opacity="0.9"/>
+                <!-- 头部主体 -->
+                <rect x="75" y="42" width="50" height="55" rx="3" fill="url(#heroGrad)" stroke="white" stroke-width="1.5" opacity="0.8"/>
+                <!-- 眼部遮罩 -->
+                <rect x="78" y="55" width="44" height="14" rx="2" fill="#cc0000" opacity="0.3"/>
+                <!-- 眼部 -->
+                <rect x="82" y="57" width="14" height="8" rx="1" fill="#ffff00" opacity="0.6"/>
+                <rect x="104" y="57" width="14" height="8" rx="1" fill="#ffff00" opacity="0.6"/>
+                <!-- 下巴 -->
+                <rect x="88" y="97" width="24" height="14" rx="2" fill="white" opacity="0.4"/>
+                <!-- 领部 -->
+                <rect x="65" y="108" width="70" height="25" rx="2" fill="url(#heroGrad)" stroke="white" stroke-width="1" opacity="0.6"/>
+            </svg>
+        </div>
+        <div class="hero-scroll-indicator">
+            <span>SCROLL</span>
+            <div class="scroll-chevron"></div>
+        </div>
+    </section>
+
+    <!-- 系列介绍区 -->
+    <section id="intro" class="intro">
+        <div class="section-header">
+            <h2 class="section-title">
+                <span class="title-jp">機動戦士ガンダム</span>
+                <span class="title-en">MOBILE SUIT GUNDAM</span>
+            </h2>
+            <div class="section-divider">
+                <span class="sd-line"></span>
+                <span class="sd-diamond">◆</span>
+                <span class="sd-line"></span>
+            </div>
+        </div>
+
+        <div class="intro-content">
+            <div class="intro-text-block">
+                <p class="intro-lead">
+                    自1979年诞生以来，《机动战士高达》系列以其宏大的宇宙世纪世界观、深刻的战争反思，以及革命性的"真实系机器人"设定，成为日本动画史上不朽的丰碑。
+                </p>
+                <p class="intro-body">
+                    故事以人类进入宇宙殖民时代为背景，围绕着地球联邦与宇宙殖民地（吉翁公国）之间的战争展开。与传统超级系机器人动画不同，高达将机动战士描绘为量产化的战争兵器，深入探讨了战争的残酷、人性的复杂，以及不同立场下正义的相对性。
+                </p>
+                <div class="intro-stats">
+                    <div class="stat-item">
+                        <span class="stat-number" data-target="1979">1979</span>
+                        <span class="stat-label">首播年份</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" data-target="50">50+</span>
+                        <span class="stat-label">系列作品</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" data-target="900">900+</span>
+                        <span class="stat-label">机体型号</span>
+                    </div>
+                </div>
+            </div>
+            <div class="intro-visual">
+                <!-- 装饰性几何图案 -->
+                <div class="geo-block geo-block-1"></div>
+                <div class="geo-block geo-block-2"></div>
+                <div class="geo-block geo-block-3"></div>
+                <div class="panel-lines"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 经典机体展示区 -->
+    <section id="ms" class="ms-showcase">
+        <div class="section-header">
+            <h2 class="section-title">
+                <span class="title-jp">經典機体</span>
+                <span class="title-en">LEGENDARY MOBILE SUITS</span>
+            </h2>
+            <div class="section-divider">
+                <span class="sd-line"></span>
+                <span class="sd-diamond">◆</span>
+                <span class="sd-line"></span>
+            </div>
+        </div>
+
+        <div class="ms-grid">
+            <!-- RX-78-2 卡片 -->
+            <div class="ms-card" data-ms="rx78">
+                <div class="card-inner">
+                    <div class="card-visual">
+                        <div class="card-bg-pattern"></div>
+                        <img src="https://wallpaperm.cmcm.com/c8b6e2158749b9bae0ba3aea07a16602.jpg" alt="RX-78-2 GUNDAM" class="ms-img">
+                    </div>
+                    <div class="card-info">
+                        <span class="card-code">RX-78-2</span>
+                        <h3 class="card-name">GUNDAM</h3>
+                        <p class="card-subtitle">白色恶魔 / 联邦的白色机动战士</p>
+                        <p class="card-series">出自：机动战士高达 (UC.0079)</p>
+                        <div class="card-specs">
+                            <div class="spec"><span class="spec-label">身高</span><span class="spec-val">18.5m</span></div>
+                            <div class="spec"><span class="spec-label">重量</span><span class="spec-val">43.4t</span></div>
+                            <div class="spec"><span class="spec-label">装甲</span><span class="spec-val">月神钛合金</span></div>
+                            <div class="spec"><span class="spec-label">驾驶员</span><span class="spec-val">阿姆罗·雷</span></div>
+                        </div>
+                        <button class="card-detail-btn" data-ms-key="rx78">点击查看详情</button>
+                    </div>
+                </div>
+                <div class="card-corner c-top-left"></div>
+                <div class="card-corner c-top-right"></div>
+                <div class="card-corner c-bottom-left"></div>
+                <div class="card-corner c-bottom-right"></div>
+            </div>
+
+            <!-- Zaku II 卡片 -->
+            <div class="ms-card" data-ms="zaku">
+                <div class="card-inner">
+                    <div class="card-visual">
+                        <div class="card-bg-pattern"></div>
+                        <img src="https://n.sinaimg.cn/sinakd20210913s/3/w640h963/20210913/3b99-9a71d102980cca9b9353e7cb60c5b8bc.jpg" alt="MS-06 ZAKU II" class="ms-img">
+                    </div>
+                    <div class="card-info">
+                        <span class="card-code">MS-06</span>
+                        <h3 class="card-name">ZAKU II</h3>
+                        <p class="card-subtitle">吉翁的骄傲 / 宇宙世纪量产机之王</p>
+                        <p class="card-series">出自：机动战士高达 (UC.0079)</p>
+                        <div class="card-specs">
+                            <div class="spec"><span class="spec-label">身高</span><span class="spec-val">17.5m</span></div>
+                            <div class="spec"><span class="spec-label">重量</span><span class="spec-val">58.1t</span></div>
+                            <div class="spec"><span class="spec-label">装甲</span><span class="spec-val">超高张力钢</span></div>
+                            <div class="spec"><span class="spec-label">驾驶员</span><span class="spec-val">夏亚·阿兹纳布尔</span></div>
+                        </div>
+                        <button class="card-detail-btn" data-ms-key="zaku">点击查看详情</button>
+                    </div>
+                </div>
+                <div class="card-corner c-top-left"></div>
+                <div class="card-corner c-top-right"></div>
+                <div class="card-corner c-bottom-left"></div>
+                <div class="card-corner c-bottom-right"></div>
+            </div>
+
+            <!-- Freedom Gundam 卡片 -->
+            <div class="ms-card" data-ms="freedom">
+                <div class="card-inner">
+                    <div class="card-visual">
+                        <div class="card-bg-pattern"></div>
+                        <img src="https://so1.360tres.com/t01c4aebb20c48973a1.jpg" alt="ZGMF-X10A FREEDOM" class="ms-img">
+                    </div>
+                    <div class="card-info">
+                        <span class="card-code">ZGMF-X10A</span>
+                        <h3 class="card-name">FREEDOM</h3>
+                        <p class="card-subtitle">自由之翼 / 终结核武的蓝色天使</p>
+                        <p class="card-series">出自：机动战士高达SEED (C.E.71)</p>
+                        <div class="card-specs">
+                            <div class="spec"><span class="spec-label">身高</span><span class="spec-val">18.03m</span></div>
+                            <div class="spec"><span class="spec-label">重量</span><span class="spec-val">71.5t</span></div>
+                            <div class="spec"><span class="spec-label">装甲</span><span class="spec-val">Phase Shift</span></div>
+                            <div class="spec"><span class="spec-label">驾驶员</span><span class="spec-val">基拉·大和</span></div>
+                        </div>
+                        <button class="card-detail-btn" data-ms-key="freedom">点击查看详情</button>
+                    </div>
+                </div>
+                <div class="card-corner c-top-left"></div>
+                <div class="card-corner c-top-right"></div>
+                <div class="card-corner c-bottom-left"></div>
+                <div class="card-corner c-bottom-right"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 主流作品展示区 -->
+    <section id="series" class="series-showcase">
+        <div class="section-header">
+            <h2 class="section-title">
+                <span class="title-jp">ガンダムシリーズ</span>
+                <span class="title-en">GUNDAM UNIVERSE</span>
+            </h2>
+            <div class="section-divider">
+                <span class="sd-line"></span>
+                <span class="sd-diamond">◆</span>
+                <span class="sd-line"></span>
+            </div>
+            <p class="section-desc">从宇宙世纪到新纪元，每一部高达作品背后，都承载着对战争的深刻反思与对人类未来的叩问。</p>
+        </div>
+
+        <div class="series-grid">
+            <!-- 0079 元祖高达 -->
+            <div class="series-card">
+                <div class="series-era">
+                    <span class="era-badge badge-uc">UC</span>
+                    <span class="era-year">0079</span>
+                </div>
+                <div class="series-info">
+                    <h3 class="series-name">
+                        <span class="s-name-jp">機動戦士ガンダム</span>
+                        <span class="s-name-en">MOBILE SUIT GUNDAM</span>
+                    </h3>
+                    <p class="series-synopsis">
+                        人类移民宇宙世纪0079年，最偏远的宇宙殖民地Side 3以"吉翁公国"之名向地球联邦发动独立战争。战争爆发仅一周，双方便已丧失半数人口。少年阿姆罗·雷在Side 7遭遇吉翁军袭击时，偶然登上联邦军秘密开发的机动战士——"高达"。
+                    </p>
+                    <div class="series-antiwar">
+                        <span class="antiwar-label">反战内核</span>
+                        <p class="antiwar-text">富野由悠季以"敌方也是人"的视角，开创业界先河——吉翁士兵并非恶魔，他们有家庭、有信念、有恐惧。当阿姆罗杀死一名吉翁驾驶员后听到无线电中传来的婴儿哭声时，战争的荒谬被赤裸裸地揭开。这是第一部告诉孩子们"战争不是游戏"的机器人动画。</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 0080 口袋里的战争 -->
+            <div class="series-card">
+                <div class="series-era">
+                    <span class="era-badge badge-uc">UC</span>
+                    <span class="era-year">0080</span>
+                </div>
+                <div class="series-info">
+                    <h3 class="series-name">
+                        <span class="s-name-jp">ポケットの中の戦争</span>
+                        <span class="s-name-en">WAR IN THE POCKET</span>
+                    </h3>
+                    <p class="series-synopsis">
+                        宇宙世纪0080年末，吉翁军特种部队"独眼巨人"小队潜入中立的Side 6殖民地，企图摧毁联邦军新型高达NT-1。11岁少年阿尔弗雷德无意中卷入这场秘密行动，与吉翁新兵巴尼结下友谊——而巴尼最终必须独自驾驶破烂的扎古，对抗他注定无法战胜的敌人。
+                    </p>
+                    <div class="series-antiwar">
+                        <span class="antiwar-label">反战内核</span>
+                        <p class="antiwar-text">六集OVA浓缩了高达系列最锋利的一刀：巴尼战死了，高达NT-1的驾驶员也从未知道他的存在。阿尔在操场上听着校长讲述"和平的来之不易"，放声大哭。大人世界的战争逻辑在孩子的眼泪面前彻底崩塌——"口袋里的战争"从未被历史记载，但每一条逝去的生命都是真实的。</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Z高达 -->
+            <div class="series-card">
+                <div class="series-era">
+                    <span class="era-badge badge-uc">UC</span>
+                    <span class="era-year">0087</span>
+                </div>
+                <div class="series-info">
+                    <h3 class="series-name">
+                        <span class="s-name-jp">機動戦士Zガンダム</span>
+                        <span class="s-name-en">MOBILE SUIT ZETA GUNDAM</span>
+                    </h3>
+                    <p class="series-synopsis">
+                        一年战争结束七年后，地球联邦成立精英部队"提坦斯"以维持秩序，却迅速堕落为实施殖民地镇压的暴力机关。少年卡缪·维丹因反抗提坦斯军官的侮辱而加入反地球联邦组织"奥古"，驾驶可变式机动战士Z高达投身内战。
+                    </p>
+                    <div class="series-antiwar">
+                        <span class="antiwar-label">反战内核</span>
+                        <p class="antiwar-text">Z高达远比前作更加黑暗——曾经的英雄沦为权力走狗，正义的旗帜下同样沾满鲜血。卡缪最终在精神攻击中崩溃，以"废人"状态迎来结局。富野用最惨烈的方式质问观众：当你凝视深渊，深渊也在凝视你。战争中没有胜利者，只有不同程度的受害者。</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 逆袭的夏亚 -->
+            <div class="series-card">
+                <div class="series-era">
+                    <span class="era-badge badge-uc">UC</span>
+                    <span class="era-year">0093</span>
+                </div>
+                <div class="series-info">
+                    <h3 class="series-name">
+                        <span class="s-name-jp">逆襲のシャア</span>
+                        <span class="s-name-en">CHAR'S COUNTERATTACK</span>
+                    </h3>
+                    <p class="series-synopsis">
+                        宇宙世纪0093年，夏亚·阿兹纳布尔以新吉翁总帅身份向地球宣战，企图将小行星阿克西斯坠入地球，引发核冬天以彻底摧毁地球上的特权阶级。阿姆罗·雷驾驶ν高达最后一次迎战这位宿命的对手。
+                    </p>
+                    <div class="series-antiwar">
+                        <span class="antiwar-label">反战内核</span>
+                        <p class="antiwar-text">系列最高潮——当阿克西斯即将坠落，地球联邦与吉翁的MS驾驶员们自发地一起推动这颗小行星时，全人类的集体意志超越了所有阵营对立。阿姆罗最后的喃喃自语"不就是一块石头吗，看我把它推回去"——不是靠奇迹，而是靠每一个普通人。这是富野对人类最后的信念：纵使愚蠢，纵使一再犯错，我们依然能够选择共同活下去。</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 第08MS小队 -->
+            <div class="series-card">
+                <div class="series-era">
+                    <span class="era-badge badge-uc">UC</span>
+                    <span class="era-year">0079</span>
+                </div>
+                <div class="series-info">
+                    <h3 class="series-name">
+                        <span class="s-name-jp">第08MS小隊</span>
+                        <span class="s-name-en">THE 08TH MS TEAM</span>
+                    </h3>
+                    <p class="series-synopsis">
+                        一年战争期间的东南亚丛林战线，联邦军少尉天田士郎率领第08MS小队执行地面作战任务。在战场上，他遇见了吉翁军女性驾驶员爱娜·萨哈林，两人在战火中萌生了跨越阵营的感情。
+                    </p>
+                    <div class="series-antiwar">
+                        <span class="antiwar-label">反战内核</span>
+                        <p class="antiwar-text">以普通士兵的视角呈现战争最真实的样貌——没有Newtype的神话，没有改变战局的英雄。士郎与爱娜的故事说明：敌军不是"敌人"，而是一群与你我一样渴望回家的人。当上级命令天田士郎处决战俘时，他选择了违抗——因为他在对方的眼神中，看到了自己的倒影。</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SEED -->
+            <div class="series-card">
+                <div class="series-era">
+                    <span class="era-badge badge-ce">CE</span>
+                    <span class="era-year">71</span>
+                </div>
+                <div class="series-info">
+                    <h3 class="series-name">
+                        <span class="s-name-jp">機動戦士ガンダムSEED</span>
+                        <span class="s-name-en">GUNDAM SEED</span>
+                    </h3>
+                    <p class="series-synopsis">
+                        基因改造者"调整者"与自然人之间的裂痕演变为全面战争。中立卫星海利欧波利斯遭袭后，调整者少年基拉·大和在混乱中登上地球联合军秘密开发的机动战士"强袭高达"，被迫与儿时挚友阿斯兰·萨拉兵戎相见。
+                    </p>
+                    <div class="series-antiwar">
+                        <span class="antiwar-label">反战内核</span>
+                        <p class="antiwar-text">SEED将种族仇恨的命题置入科幻语境——调整者与自然人之间的冲突，本质是现实世界族群对立的隐喻。基拉反复追问"为什么而战"，阿斯兰在父亲与良知间的撕裂，都在叩问：当你所属的阵营本身就是问题的一部分时，你要忠于谁？答案不是非黑即白——战争中的"正义"从来都是相对的。</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 00 -->
+            <div class="series-card">
+                <div class="series-era">
+                    <span class="era-badge badge-ad">AD</span>
+                    <span class="era-year">2307</span>
+                </div>
+                <div class="series-info">
+                    <h3 class="series-name">
+                        <span class="s-name-jp">機動戦士ガンダム00</span>
+                        <span class="s-name-en">GUNDAM 00</span>
+                    </h3>
+                    <p class="series-synopsis">
+                        西历2307年，化石燃料枯竭，人类依靠三座轨道电梯和太阳能获得了表面的和平。私人武装组织"天人"以四台高达发起"以武力根绝战争"的行动，向全世界宣告：无论任何国家、组织，凡发动战争者，天人将施以武力介入。
+                    </p>
+                    <div class="series-antiwar">
+                        <span class="antiwar-label">反战内核</span>
+                        <p class="antiwar-text">高达00提出了一个尖锐的悖论：以暴制暴能否带来真正的和平？天人组织的理念本身就是矛盾的——用压倒性的武力终结一切武力。但随着故事推进，天人自身的成员也在不断拷问这一信条。最终答案并非"武力可以根绝战争"，而是"对话与理解才是唯一的出路"——高达00剧场版的结局以"即将到来的对话"为名，正是对这一命题的终极回应。</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 铁血的奥尔芬斯 -->
+            <div class="series-card">
+                <div class="series-era">
+                    <span class="era-badge badge-pd">PD</span>
+                    <span class="era-year">323</span>
+                </div>
+                <div class="series-info">
+                    <h3 class="series-name">
+                        <span class="s-name-jp">鉄血のオルフェンズ</span>
+                        <span class="s-name-en">IRON-BLOODED ORPHANS</span>
+                    </h3>
+                    <p class="series-synopsis">
+                        火星殖民地独立运动的前夜，少年兵三日月·奥古斯所属的民间安保公司"CGS"遭到袭击。为了生存，孤儿们发动兵变夺取组织控制权，改名"铁华团"，护卫革命领袖古荻莉亚前往地球——以血肉之躯对抗四大经济体的镇压。
+                    </p>
+                    <div class="series-antiwar">
+                        <span class="antiwar-label">反战内核</span>
+                        <p class="antiwar-text">铁血是系列中最残酷的一刀——它撕开了"战争英雄"的浪漫面纱，直指战争的本质是经济剥削。铁华团的孩子们从未被当作人类对待，他们只是大势力棋盘上的消耗品。当三日月最终化为战场上的白骨，观众被迫正视一个冰冷的事实：不是每个战士都能回到故乡。这部作品将所有高达系列中"少年兵"的浪漫幻想打得粉碎。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 底部横幅 -->
+    <section class="banner">
+        <div class="banner-content">
+            <p class="banner-text">高达屹立在大地之上！</p>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-logo">
+                <span class="footer-text">GUNDAM</span>
+                <span class="footer-sub">MOBILE SUIT</span>
+            </div>
+            <div class="footer-divider"></div>
+            <p class="footer-quote">"人と人はわかりあえない。それでも、わかりあおうとする。"</p>
+            <p class="footer-quote-en">"People cannot truly understand each other. Yet, we still try."</p>
+            <p class="footer-copy">© 机动战士高达展示站 | 仅供学习交流</p>
+        </div>
+    </footer>
+
+    <!-- 机体详情弹窗 -->
+    <div class="ms-modal-overlay" id="msModalOverlay">
+        <div class="ms-modal" id="msModal">
+            <button class="ms-modal-close" id="msModalClose">✕</button>
+            <div class="ms-modal-bg" id="msModalBg"></div>
+            <div class="ms-modal-body" id="msModalBody"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
