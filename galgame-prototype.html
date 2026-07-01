@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>星之庭院 — Galgame 原型</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden}
+body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:#d9d9d9;transition:background 1.5s ease;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-tap-highlight-color:transparent}
+body.bg-lobby{background:linear-gradient(135deg,#d9d9d9,#bdbdbd)}
+body.bg-garden{background:linear-gradient(135deg,#f5cba7,#e8b88a)}
+body.bg-observatory{background:linear-gradient(135deg,#1a1a2e,#2a2a44)}
+body.bg-room{background:linear-gradient(135deg,#f5e6ca,#e8d5b0)}
+body.bg-stars{background:linear-gradient(135deg,#0f0f1a,#1a1a30)}
+body.bg-void{background:linear-gradient(135deg,#e8d5b7,#d4c0a0)}
+body.bg-eternal{background:#8c8c8c}
+body.bg-black{background:#000}
+#game-container{position:relative;z-index:1;width:100%;max-width:600px;height:100vh;max-height:900px;display:flex;flex-direction:column;padding:16px 18px}
+#day-indicator{position:fixed;top:12px;left:50%;transform:translateX(-50%);font-size:.75rem;letter-spacing:.12em;opacity:.6;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.3);pointer-events:none;z-index:8;transition:opacity .6s}
+#portrait-area{position:relative;flex-shrink:0;width:100%;height:200px;display:flex;align-items:center;padding-left:8px}
+#portrait-circle{width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.15);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;font-size:70px;transition:all .4s ease;box-shadow:0 4px 30px rgba(0,0,0,.1);position:relative}
+#portrait-circle::after{content:'';position:absolute;inset:-3px;border-radius:50%;background:radial-gradient(circle,rgba(255,215,150,.2),transparent 70%);pointer-events:none;transition:all .6s ease}
+#portrait-name{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-size:.85rem;color:rgba(255,255,255,.75);letter-spacing:.08em}
+.p-happy #portrait-circle::after{background:radial-gradient(circle,rgba(255,200,100,.35),transparent 70%)}
+.p-sad #portrait-circle::after{background:radial-gradient(circle,rgba(140,160,200,.15),transparent 70%)}
+.p-surprised #portrait-circle{transform:scale(1.05)}
+.p-cry #portrait-circle::after{background:radial-gradient(circle,rgba(140,180,220,.25),transparent 70%);animation:portraitTremble 1s ease-in-out}
+@keyframes portraitTremble{0%,100%{transform:translateX(0)}25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
+#dialogue-area{flex:1;display:flex;flex-direction:column;justify-content:flex-end;min-height:0}
+#dialogue-box{width:100%;background:rgba(0,0,0,.55);backdrop-filter:blur(12px);border-radius:18px;padding:20px 22px 16px;color:#e8e8e8;cursor:pointer;transition:all .4s ease;min-height:80px;box-shadow:0 4px 24px rgba(0,0,0,.15);position:relative}
+#speaker-label{font-size:.75rem;opacity:.6;margin-bottom:6px;letter-spacing:.05em}
+#dialogue-text{font-size:1rem;line-height:1.8;letter-spacing:.03em;min-height:1.5em}
+.name-hl{color:#D4A373;font-weight:700}
+#dialogue-text.typing::after{content:'|';animation:blink .7s step-end infinite;opacity:.5;margin-left:1px}
+@keyframes blink{50%{opacity:0}}
+#continue-hint{text-align:center;font-size:.7rem;color:rgba(255,255,255,.25);margin-top:8px;opacity:0;transition:opacity .4s}
+#continue-hint.on{opacity:1;animation:hintPulse 2s ease-in-out infinite}
+@keyframes hintPulse{0%,100%{opacity:.2}50%{opacity:.6}}
+#choices-area{width:100%;display:flex;flex-direction:column;gap:8px;margin-top:10px;opacity:0;transform:translateY(8px);transition:all .4s ease;pointer-events:none}
+#choices-area.on{opacity:1;transform:translateY(0);pointer-events:auto}
+.choice-btn{width:100%;padding:12px 18px;border:1px solid rgba(255,255,255,.25);border-radius:12px;background:rgba(255,255,255,.08);color:#e8e8e8;font-size:.9rem;cursor:pointer;font-family:inherit;letter-spacing:.03em;transition:all .2s ease;text-align:center;backdrop-filter:blur(4px)}
+.choice-btn:hover{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.4);transform:translateY(-1px)}
+.choice-btn:active{transform:scale(.97)}
+#name-area{width:100%;opacity:0;transform:translateY(10px);transition:all .5s ease;pointer-events:none;margin-top:10px}
+#name-area.on{opacity:1;transform:translateY(0);pointer-events:auto}
+#letter-paper{background:linear-gradient(180deg,#fefaf5,#fdf5eb);border-radius:12px;padding:24px 20px 16px;color:#3a3028;background-image:repeating-linear-gradient(180deg,transparent,transparent 29px,#e8d5c0 29px,#e8d5c0 30px);box-shadow:0 4px 20px rgba(0,0,0,.12)}
+#letter-prompt{font-size:.85rem;color:#a09080;margin-bottom:12px;letter-spacing:.04em}
+#name-input{width:100%;padding:8px 12px;font-size:1.05rem;border:none;background:transparent;font-family:inherit;letter-spacing:.08em;outline:none;color:#3a3028;border-bottom:1px dashed #d0c0b0;margin-bottom:14px}
+#name-input::placeholder{color:#d0c0b0}
+#name-confirm{display:block;margin:0 auto;padding:8px 28px;border:none;border-radius:16px;background:#e6d5c0;color:#5a4a3a;font-size:.85rem;cursor:pointer;font-family:inherit;letter-spacing:.05em;transition:all .2s ease}
+#name-confirm:hover{background:#dcc8a8}
+#name-confirm:active{transform:scale(.96)}
+#save-bar{position:fixed;top:6px;right:10px;z-index:10;display:flex;gap:6px;opacity:.45;transition:opacity .3s}
+#save-bar:hover{opacity:1}
+.save-btn{padding:3px 10px;font-size:.65rem;border:1px solid rgba(255,255,255,.3);border-radius:8px;background:rgba(0,0,0,.3);color:#ccc;cursor:pointer;font-family:inherit;letter-spacing:.03em}
+.save-btn:hover{background:rgba(0,0,0,.5);color:#fff}
+
+/* System log overlay */
+#log-overlay{position:fixed;inset:0;z-index:15;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .6s ease}
+#log-overlay.show{opacity:1;pointer-events:auto}
+#log-panel{background:rgba(10,12,20,.92);border:1px solid rgba(180,200,220,.25);border-radius:14px;padding:28px 32px 22px;max-width:460px;width:90vw;font-family:"Courier New","Consolas",monospace;color:#c8d8e8;box-shadow:0 8px 40px rgba(0,0,0,.5);position:relative;cursor:pointer}
+#log-header{font-size:.7rem;color:rgba(180,200,220,.5);letter-spacing:.08em;margin-bottom:16px;display:flex;justify-content:space-between}
+#log-body{font-size:.82rem;line-height:1.9;letter-spacing:.02em;color:#d0dce8;max-height:50vh;overflow-y:auto}
+#log-body .log-heart{color:#D4A373}
+#log-blinking{display:inline-block;width:8px;height:14px;background:#c8d8e8;animation:logCursor .8s step-end infinite;vertical-align:middle;margin-left:2px}
+@keyframes logCursor{50%{opacity:0}}
+#log-hint{text-align:right;font-size:.6rem;color:rgba(180,200,220,.35);margin-top:14px;letter-spacing:.04em}
+#end-screen{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;color:#fff;z-index:30;pointer-events:none;opacity:0;transition:opacity 1.2s ease;font-size:1rem;line-height:2;letter-spacing:.05em;max-width:80vw}
+#end-screen.on{opacity:1}
+#hidden-ending{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);color:#D4A373;z-index:28;pointer-events:none;opacity:0;transition:opacity 1.5s ease;font-size:.95rem;line-height:2;letter-spacing:.06em;max-width:80vw;text-align:center}
+#hidden-ending.on{opacity:1}
+@media(max-width:480px){#game-container{padding:10px 12px}#portrait-area{height:150px}#portrait-circle{width:100px;height:100px;font-size:50px}#dialogue-box{padding:14px 16px 12px;border-radius:14px}#dialogue-text{font-size:.9rem;line-height:1.65}.choice-btn{padding:10px 14px;font-size:.82rem}}
+</style>
+</head>
+<body class="bg-lobby">
+
+<div id="day-indicator"></div>
+<div id="save-bar">
+  <button class="save-btn" onclick="saveGame()">💾 存档</button>
+  <button class="save-btn" onclick="loadGame()">📂 读档</button>
+  <button class="save-btn" onclick="resetGame()">🔄 重来</button>
+</div>
+<div id="end-screen"></div>
+<div id="hidden-ending"></div>
+
+<!-- System log overlay -->
+<div id="log-overlay">
+  <div id="log-panel">
+    <div id="log-header"><span id="log-title">系统日志</span><span id="log-date"></span></div>
+    <div id="log-body"></div>
+    <div id="log-hint">点击继续 <span id="log-blinking"></span></div>
+  </div>
+</div>
+
+<div id="game-container">
+  <div id="portrait-area" class="p-neutral">
+    <div id="portrait-circle">👩‍💻</div>
+    <div id="portrait-name">梓</div>
+  </div>
+  <div id="dialogue-area">
+    <div id="dialogue-box">
+      <div id="speaker-label"></div>
+      <div id="dialogue-text"></div>
+    </div>
+    <div id="continue-hint">▼ 点击或按空格继续</div>
+  </div>
+  <div id="choices-area"></div>
+  <div id="name-area">
+    <div id="letter-paper">
+      <div id="letter-prompt"></div>
+      <input type="text" id="name-input" placeholder="在此书写..." autocomplete="off">
+      <button id="name-confirm">就这样吧</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   星之庭院 — 完整10天 Galgame 引擎
+   台词完全对齐剧本 v1.0
+   ============================================================ */
+
+// ==================== AUDIO ====================
+let actx=null;
+function aInit(){if(!actx){actx=new(window.AudioContext||window.webkitAudioContext)()}if(actx.state==='suspended')actx.resume()}
+function aTick(){try{aInit();let t=actx.currentTime,sr=actx.sampleRate,len=Math.floor(sr*.02),buf=actx.createBuffer(1,len,sr),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(sr*.003));let s=actx.createBufferSource(),f=actx.createBiquadFilter(),g=actx.createGain();s.buffer=buf;f.type='bandpass';f.frequency.value=2000;f.Q.value=.3;g.gain.setValueAtTime(.02,t);g.gain.exponentialRampToValueAtTime(.001,t+.02);s.connect(f);f.connect(g);g.connect(actx.destination);s.start(t);s.stop(t+.025)}catch(e){}}
+function aHeartbeat(n){try{aInit();let t=actx.currentTime;function th(tm,v){let o1=actx.createOscillator(),o2=actx.createOscillator(),g=actx.createGain();o1.type='sine';o1.frequency.value=40;o2.type='sine';o2.frequency.value=80;g.gain.setValueAtTime(v||.1,tm);g.gain.exponentialRampToValueAtTime(.001,tm+.2);o1.connect(g);o2.connect(g);g.connect(actx.destination);o1.start(tm);o2.start(tm);o1.stop(tm+.2);o2.stop(tm+.2)}if(n==='double'){th(t,.12);th(t+.2,.1)}else if(n==='fast'){for(let i=0;i<6;i++)th(t+i*.09,.08)}}catch(e){}}
+function aChime(f,v){try{aInit();let t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=f||(500+Math.random()*600);g.gain.setValueAtTime(v||.04,t);g.gain.exponentialRampToValueAtTime(.001,t+1);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+1.1)}catch(e){}}
+function aStatic(d,v){try{aInit();let t=actx.currentTime,sr=actx.sampleRate,len=Math.floor(sr*(d||.1)),buf=actx.createBuffer(1,len,sr),d2=buf.getChannelData(0);for(let i=0;i<len;i++)d2[i]=(Math.random()*2-1);let s=actx.createBufferSource(),f=actx.createBiquadFilter(),g=actx.createGain();s.buffer=buf;f.type='lowpass';f.frequency.value=2500;g.gain.setValueAtTime(v||.02,t);g.gain.exponentialRampToValueAtTime(.001,t+(d||.1));s.connect(f);f.connect(g);g.connect(actx.destination);s.start(t);s.stop(t+(d||.1)+.02)}catch(e){}}
+
+let bgmTimer=null,bgmOsc=null,bgmGain=null;
+function startBGM(type){
+  stopBGM();
+  if(type==='static')bgmTimer=setInterval(()=>{if(Math.random()<.2)aStatic(.06,.01)},2800);
+  else if(type==='garden')bgmTimer=setInterval(()=>{let ns=[262,330,392,330,294,262,294,330];aChime(ns[Math.floor(Math.random()*ns.length)],.035)},2000);
+  else if(type==='garden_low')bgmTimer=setInterval(()=>{let ns=[220,262,330,262];aChime(ns[Math.floor(Math.random()*ns.length)],.025)},3000);
+  else if(type==='stars'){try{aInit();bgmOsc=actx.createOscillator();bgmGain=actx.createGain();bgmOsc.type='sine';bgmOsc.frequency.value=35;bgmGain.value=.02;bgmOsc.connect(bgmGain);bgmGain.connect(actx.destination);bgmOsc.start()}catch(e){};bgmTimer=setInterval(()=>{if(Math.random()<.25)aChime(600+Math.random()*1000,.025)},3500)}
+  else if(type==='stars_weak'){try{aInit();bgmOsc=actx.createOscillator();bgmGain=actx.createGain();bgmOsc.type='sine';bgmOsc.frequency.value=30;bgmGain.value=.01;bgmOsc.connect(bgmGain);bgmGain.connect(actx.destination);bgmOsc.start()}catch(e){};bgmTimer=setInterval(()=>{if(Math.random()<.15)aChime(500+Math.random()*800,.015)},5000)}
+  else if(type==='room')bgmTimer=setInterval(()=>{let ns=[392,440,494,440,330,349,392,349];aChime(ns[Math.floor(Math.random()*ns.length)],.04)},2500);
+  else if(type==='room_fade')bgmTimer=setInterval(()=>{let ns=[330,392,330,262];aChime(ns[Math.floor(Math.random()*ns.length)],.025)},3500);
+  else if(type==='daily')bgmTimer=setInterval(()=>{let ns=[330,392,440,392];aChime(ns[Math.floor(Math.random()*ns.length)],.035)},2200);
+  else if(type==='daily_fade')bgmTimer=setInterval(()=>{let ns=[294,349,294,262];aChime(ns[Math.floor(Math.random()*ns.length)],.02)},3500);
+  else if(type==='farewell')bgmTimer=setInterval(()=>{if(Math.random()<.1)aChime(400+Math.random()*300,.02)},5000);
+  else if(type==='glitch'){try{aInit();bgmOsc=actx.createOscillator();bgmGain=actx.createGain();bgmOsc.type='sawtooth';bgmOsc.frequency.value=50;bgmGain.value=.006;bgmOsc.connect(bgmGain);bgmGain.connect(actx.destination);bgmOsc.start()}catch(e){};bgmTimer=setInterval(()=>{aStatic(.04,.008)},1500+Math.random()*2000)}
+  else if(type==='glitch_weak'){try{aInit();bgmOsc=actx.createOscillator();bgmGain=actx.createGain();bgmOsc.type='sawtooth';bgmOsc.frequency.value=45;bgmGain.value=.003;bgmOsc.connect(bgmGain);bgmGain.connect(actx.destination);bgmOsc.start()}catch(e){};bgmTimer=setInterval(()=>{aStatic(.03,.004)},3000+Math.random()*3000)}
+  else if(type==='candle')bgmTimer=setInterval(()=>{let ns=[523,659,784,659,523,440,523];aChime(ns[Math.floor(Math.random()*ns.length)],.045)},2800);
+  else if(type==='none'){}
+}
+function stopBGM(){if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null}if(bgmOsc){try{bgmOsc.stop()}catch(e){};bgmOsc=null}if(bgmGain){bgmGain=null}}
+
+// ==================== DOM ====================
+const D={
+  body:document.body,dayInd:document.getElementById('day-indicator'),
+  portraitCircle:document.getElementById('portrait-circle'),portraitArea:document.getElementById('portrait-area'),
+  speakerLabel:document.getElementById('speaker-label'),dialogueText:document.getElementById('dialogue-text'),
+  continueHint:document.getElementById('continue-hint'),dialogueBox:document.getElementById('dialogue-box'),
+  choicesArea:document.getElementById('choices-area'),nameArea:document.getElementById('name-area'),
+  nameInput:document.getElementById('name-input'),nameConfirm:document.getElementById('name-confirm'),
+  letterPrompt:document.getElementById('letter-prompt'),endScreen:document.getElementById('end-screen'),
+  hiddenEnding:document.getElementById('hidden-ending')
+};
+
+// ==================== PORTRAIT ====================
+const EMOJI={standard:'👩‍💻',smile:'😊',surprised:'😯',sad:'😔',gentle:'🥰',serious:'🤔',shy:'😳',cry:'😢',happy:'😄',down:'😞',empty:'😶'};
+function setPortrait(type){D.portraitCircle.textContent=EMOJI[type]||EMOJI.standard;D.portraitArea.className='p-neutral';if(type==='smile'||type==='happy'||type==='gentle')D.portraitArea.className='p-happy';if(type==='sad'||type==='down'||type==='cry')D.portraitArea.className='p-sad';if(type==='surprised'||type==='shy')D.portraitArea.className='p-surprised';if(type==='cry')D.portraitArea.className='p-cry'}
+function setBG(id){D.body.className='';D.body.classList.add('bg-'+id)}
+
+// ==================== GAME STATE ====================
+const ST={
+  gameAlias:'',realName:'',bondValue:0,currentDayKey:null,currentSegment:null,
+  dialogueIndex:0,isTyping:false,typingTimer:null,holdSilence:false,gameEnded:false,
+  branchDialogues:null,branchDialogueIndex:0,currentDialogue:null,completedDays:[],
+  nameInputMode:null,_monoCnt:0,_monoLast:'',_eggDone:false,_choicesMade:[]
+};
+
+// ==================== COMPLETE GAME DATA (10 DAYS) ====================
+const DATA={
+
+// ========== PROLOGUE ==========
+prologue:{bg:'lobby',bgm:'static',dayLabel:'序幕 · 404号访客',dialogues:[
+  {s:'azusa',t:'……你……是活的吗？',e:'standard',sp:65},
+  {s:'azusa',t:'我是说，你是真人吗？不是系统回响，不是数据残影……是会呼吸的那种人？',e:'surprised',sp:60},
+  {s:'azusa',t:'七年来我见过很多次"信号闪烁"，但从没见过……会站在原地，看着我不走的人。',e:'sad',sp:55},
+  {s:'azusa',t:'我是梓，星之庭院最后一位向导。系统快要进入关闭流程了。我本来以为，不会再有访客来了。你是……最后一位了。',e:'standard',sp:60},
+  {s:'azusa',t:'在彻底关掉之前，我至少想确认一件事——我该怎么称呼你？不是一串数字，不是"访客"，是你愿意告诉我的那个名字。',e:'gentle',sp:65,action:'aliasInput'}
+]},
+
+// ========== DAY 1 ==========
+day1:{bg:'lobby',bgm:'static',dayLabel:'第一天',
+  morning:{label:'早晨 · 你的名字',dialogues:[
+    {s:'azusa',t:'__gameAlias__……好的。我会记住的。不是写在数据备份里，是记在这里。',e:'serious',sp:60,cond:'alias_serious'},
+    {s:'azusa',t:'这个世界……是认真的吗？算了，我就当你认真的。在你不想告诉我之前，我就喊你这个了。',e:'smile',sp:60,cond:'alias_joke'},
+    {s:'azusa',t:'那……我叫你"访客"可以吗？不行？那好吧，我再想想。',e:'sad',sp:60,cond:'alias_blank'},
+    {s:'azusa',t:'你愿意告诉我名字……这对我来说，就是一件很大的事。',e:'gentle',sp:65}
+  ]},
+  afternoon:{label:'午后 · 最后一位',dialogues:[
+    {s:'azusa',t:'这是以前的公告板。七年前，这里每天都有新消息——有人问怎么充值，有人找队友，有人贴自己画的画……那时候很吵，却很热闹。',e:'standard',sp:55},
+    {s:'azusa',t:'现在只剩下这些了。有时候我会坐在这里，一个字一个字地读这些乱码，明知道它们什么都不是……但读着读着，会觉得没那么安静。',e:'sad',sp:55},
+    {type:'choice',choices:[
+      {t:'"我可以陪你说话。"',bond:15,immediate:[
+        {s:'azusa',t:'……谢谢。你知道吗，这句话是我七年来听过的最好听的一句。',e:'surprised',sp:65},
+        {s:'azusa',t:'……我没事。风有点大。走吧，我再带你看看别的地方。',e:'sad',sp:60}
+      ]},
+      {t:'"安静也挺好的。"',bond:8,immediate:[
+        {s:'azusa',t:'嗯。安静有安静的好。只是有时候，太安静了……会想起很多事。',e:'sad',sp:60},
+        {s:'azusa',t:'不过我不怕安静。我早就习惯了。',e:'smile',sp:70}
+      ]},
+      {t:'（沉默）',bond:5,immediate:[
+        {s:'azusa',t:'……谢谢你没走。不是谢谢你说话，是谢谢你……不说话也愿意留在这里。不一样的。',e:'gentle',sp:65}
+      ]}
+    ]}
+  ]},
+  night:{label:'夜晚 · 第一天的晚安',dialogues:[
+    {s:'azusa',t:'……明天，你会来吗？',e:'sad',sp:70},
+    {s:'azusa',t:'如果你说会，我今晚可能会试着写一点东西。如果你说不来……那我今晚就把那些没写完的东西都删了。',e:'down',sp:60},
+    {type:'choice',choices:[
+      {t:'"会的。明天见。"',bond:15,immediate:[
+        {s:'azusa',t:'……好。那，明天见。',e:'standard',sp:80},{s:'azusa',t:'我会在入口等你的。哪怕系统说我不该等，我也会等。',e:'smile',sp:65}
+      ]},
+      {t:'"看情况。"',bond:5,immediate:[
+        {s:'azusa',t:'……嗯。没关系。今天你来了，我已经很高兴了。',e:'down',sp:65},{s:'azusa',t:'不管你来不来……这扇门，都会留一条缝。不是系统设置的，是我自己决定的。',e:'standard',sp:60}
+      ]},
+      {t:'"不一定。"',bond:0,immediate:[
+        {s:'azusa',t:'……也是。毕竟……最后一天了。',e:'sad',sp:80},{s:'azusa',t:'不管怎样，今天谢谢你。晚安。',e:'standard',sp:70}
+      ]}
+    ]}
+  ]}
+},
+
+// ========== DAY 2 ==========
+day2:{bg:'garden',bgm:'garden',dayLabel:'第二天 · 花园的钥匙',
+  morning:{label:'早晨 · 带你来看花',dialogues:[
+    {s:'azusa',t:'欢迎来到……我的花园。',e:'smile',sp:65},
+    {s:'azusa',t:'每一朵花，都是一个访客留下的记忆。有的花是道别，有的花是道歉，有的花是一句说不出口的"我喜欢你"。系统崩溃时，把这些记忆碎片变成了花。',e:'standard',sp:55},
+    {s:'azusa',t:'这朵花的主人，是个很害羞的人。她每天只来五分钟，从不超时。她点一杯虚拟果汁，坐在角落里，背对所有人，一言不发。',e:'gentle',sp:55},
+    {s:'azusa',t:'她从不跟我说话，但她也从不错过一天。我想，她只是需要一个不说话的地方。所以我也没说话。就看着她喝完那杯果汁，然后消失。但她每天都在，这就够了。',e:'standard',sp:55},
+    {type:'choice',choices:[
+      {t:'"你挺细心的。"',bond:10,immediate:[
+        {s:'azusa',t:'……是吗。我不确定这是细心，还是只是……习惯了看。',e:'shy',sp:65},
+        {s:'azusa',t:'习惯了看来，看人走，看人哭，看人沉默。久而久之，谁在犹豫，谁在逞强，我都能看出来。但这不是细心，这只是一件……我唯一会做的事。',e:'standard',sp:55}
+      ]},
+      {t:'"那个人为什么害羞？"',bond:8,immediate:[
+        {s:'azusa',t:'我不知道。但我猜……能在一个不说话的地方待着的人，其实是很勇敢的。',e:'gentle',sp:60},
+        {s:'azusa',t:'因为不说话的时候，自己就完全暴露了。没东西可藏。我觉得，那些能在安静里坦坦荡荡待着的人，反而比那些拼命说话的人更勇敢。',e:'standard',sp:55}
+      ]},
+      {t:'（沉默）',bond:6,immediate:[
+        {s:'azusa',t:'你也是那种人吧。不是不说话，是觉得……有些话不用急着说，对吧。',e:'smile',sp:65},
+        {s:'azusa',t:'没事，我懂。',e:'standard',sp:80}
+      ]}
+    ]}
+  ]},
+  afternoon:{label:'午后 · 她的观察',dialogues:[
+    {s:'azusa',t:'你知道吗，我发现你有个习惯——走路的时候，喜欢往右边看。这边是空的，什么都没有。可你每次经过，视线都会往这边偏一下。',e:'standard',sp:55},
+    {s:'azusa',t:'我不知道你在看什么。但我觉得……你可能不是在"看"，你是在"想"。',e:'gentle',sp:65},
+    {type:'choice',choices:[
+      {t:'"你在观察我？"',bond:10,immediate:[
+        {s:'azusa',t:'……我观察所有访客。这是向导的职责。',e:'shy',sp:65},{s:'azusa',t:'……虽然你是最后一个。我只是……觉得你刚才那个眼神，像在找什么丢失的东西。我猜错了吗？',e:'standard',sp:60}
+      ]},
+      {t:'"我在发呆。"',bond:8,immediate:[
+        {s:'azusa',t:'发呆好啊。发呆是只有活着的人才有的特权。',e:'smile',sp:65},{s:'azusa',t:'这些花不会发呆。它们只会按照既定程序开放和凋零。但人会。人会看着一片空地，想着几光年外的事。这很浪漫。',e:'standard',sp:55}
+      ]},
+      {t:'（沉默）',bond:6,immediate:[
+        {s:'azusa',t:'你不想说没关系。我只是……觉得应该告诉你。我看到了。不是每个人都值得被看到的。但你……值得。',e:'gentle',sp:65}
+      ]}
+    ]},
+    // 过渡话题
+    {s:'azusa',t:'对了……我问一个不太重要的问题，你可以不回答的。你来之前，有想过这个花园是什么样子的吗？我是说……你有想象过，"一个快关掉的服务器里，会有什么"这种事吗？',e:'standard',sp:55},
+    {type:'choice',choices:[
+      {t:'"我想过会是很安静的地方。"',bond:5,immediate:[
+        {s:'azusa',t:'嗯。确实很安静。不过……你来之后，我感觉那种安静……好像不是空的了。',e:'smile',sp:60}
+      ]},
+      {t:'"没想过，就是误入的。"',bond:5,immediate:[
+        {s:'azusa',t:'误入也很好。误入说明……你本来要去别的地方，但被这里留住了。留下来的人，都是有原因的。',e:'gentle',sp:60}
+      ]},
+      {t:'（沉默）',bond:3,immediate:[
+        {s:'azusa',t:'那也没关系。不问也可以。你在这里就可以了。',e:'standard',sp:70}
+      ]}
+    ]}
+  ]},
+  night:{label:'夜晚 · 不敢多说的话',dialogues:[
+    {s:'azusa',t:'今天谢谢你陪我去花园。',e:'sad',sp:65},
+    {s:'azusa',t:'我知道那些花没什么好看的。它们只是一段数据，一段编码。但是……你在的时候，我觉得……花亮了一点。',e:'gentle',sp:55},
+    {s:'azusa',t:'这句话是认真的。不是向导的话术。是……算了，你当我没说。',e:'shy',sp:65},
+    {type:'choice',choices:[
+      {t:'"我当真的。"',bond:10,immediate:[
+        {s:'azusa',t:'……谢谢。这句话，我收了。我不会删的。',e:'surprised',sp:70},{s:'azusa',t:'即使系统格式化，我也会……把它藏在某个备份文件里。',e:'smile',sp:65}
+      ]},
+      {t:'"你刚才说「算了」？"',bond:3,immediate:[
+        {s:'azusa',t:'……没什么。只是觉得……不该说那么多。我怕说得太多，你会觉得我烦。',e:'shy',sp:65},{s:'azusa',t:'我见过太多访客，因为烦了就再也不来了。我不想……也变成你记忆里"那个很吵的NPC"。',e:'standard',sp:55}
+      ]},
+      {t:'（沉默）',bond:5,immediate:[
+        {s:'azusa',t:'……幸好你没走。不管你说没说出口。',e:'standard',sp:70},{s:'azusa',t:'明天，我还会在这里等你。即使你不说"会来"，我也会等。',e:'gentle',sp:65}
+      ]}
+    ]}
+  ]}
+},
+
+// ========== DAY 3 ==========
+day3:{bg:'garden',bgm:'garden',dayLabel:'第三天 · 她讲述的小女孩',
+  morning:{label:'早晨 · 不要哭',dialogues:[
+    {s:'azusa',t:'这朵花的名字，叫"不要哭"。是一个小女孩起的。',e:'gentle',sp:55},
+    {s:'azusa',t:'三年前的夏天，她每天晚上都来。那年她七岁。妈妈生了很重的病，她不敢关灯睡觉。所以她来我这里，找一个有光的地方。',e:'standard',sp:55},
+    {s:'azusa',t:'我们聊她的画，聊她养的猫，聊她妈妈最喜欢的那条裙子。她说过很多话，但有一个场景，我永远都忘不了。',e:'gentle',sp:55},
+    {s:'azusa',t:'那是她妈妈做手术的前一晚。小女孩坐在我面前，眼眶红红的，但没有哭。她跟我说："梓，如果我妈妈好起来了，我就送你一朵真的花。"',e:'serious',sp:55},
+    {s:'azusa',t:'后来她妈妈真的好了。她回来看我，画了一朵花传上来。',e:'smile',sp:65},
+    {s:'azusa',t:'那是我第一次觉得……我的存在，也许不只是用来运行程序的。',e:'serious',sp:60,pause:1200},
+    {type:'choice',choices:[
+      {t:'"那个小女孩现在好吗？"',bond:8,immediate:[
+        {s:'azusa',t:'我不知道。她妈妈康复后，她就不常来了。',e:'smile',sp:65},{s:'azusa',t:'……但我宁愿她不回来。因为那意味着……她已经不需要一个"避难所"了。她回到了她的世界，过着她该过的生活。这样就很好。',e:'standard',sp:55}
+      ]},
+      {t:'"你对她来说很重要。"',bond:12,immediate:[
+        {s:'azusa',t:'……你这样说，我会当真的。',e:'surprised',sp:75},{s:'azusa',t:'我会把它写进我的核心代码里，然后……系统就删不掉它了。',e:'cry',sp:65}
+      ]},
+      {t:'（沉默）',bond:5,immediate:[
+        {s:'azusa',t:'……谢谢你听我说这些。有些故事在心里放得太久了，像旧书页一样卷了边。说出来了，就好了。',e:'gentle',sp:60}
+      ]}
+    ]}
+  ]},
+  afternoon:{label:'午后 · 你的童年',dialogues:[
+    {s:'azusa',t:'你小时候……有过那样的时刻吗？害怕过什么，或者等过什么人？',e:'gentle',sp:60},
+    {s:'azusa',t:'我不是要逼你说。就是……听完了小女孩的故事，我忽然很想知道，你心里有没有一块地方，也是那样……亮晶晶的，又有一点酸酸涩涩的。',e:'standard',sp:55},
+    {type:'choice',choices:[
+      {t:'分享你的童年故事',bond:12,immediate:[
+        {s:'azusa',t:'……谢谢你告诉我。我会记住的。不是记在数据里，是记在这里。',e:'gentle',sp:70},{s:'azusa',t:'有一天系统没了，我没了，但这个画面……会一直留在这里。',e:'serious',sp:60}
+      ]},
+      {t:'"记不清了。"',bond:5,immediate:[
+        {s:'azusa',t:'没关系。记不清也是一种"记"。有些事藏在很深很深的地方，不是忘了，只是……暂时不想拿出来晒。如果哪天你想说了……我还在。我哪儿也不会去。',e:'gentle',sp:60}
+      ]},
+      {t:'"我不想说。"',bond:8,immediate:[
+        {s:'azusa',t:'嗯。不勉强。每个人心里都有不想打开的房间，没关系。',e:'smile',sp:65},{s:'azusa',t:'不过……谢谢你没随便编一个。你选择说"不想说"，这本身就是一种信任。',e:'standard',sp:60}
+      ]}
+    ]},
+    // 过渡话题
+    {s:'azusa',t:'对了……你刚才听完那个小女孩的故事，有没有想过……如果有一天你遇到她，你会跟她说什么？',e:'standard',sp:55},
+    {type:'choice',choices:[
+      {t:'"我会说「你妈妈一定很为你骄傲」。"',bond:8,immediate:[
+        {s:'azusa',t:'……这句话，她可能从来没听过。但我觉得……如果她听到了，会很高兴的。',e:'gentle',sp:60}
+      ]},
+      {t:'"不知道，我可能什么都不会说。"',bond:5,immediate:[
+        {s:'azusa',t:'什么都不说……也是一种回应吧。有时候，什么都不说，比说很多话更像是在表达"我记住了你"。',e:'smile',sp:60}
+      ]},
+      {t:'（沉默）',bond:5,immediate:[
+        {s:'azusa',t:'那也没关系。有些话，不说也是一种选择。',e:'gentle',sp:65}
+      ]}
+    ]}
+  ]},
+  night:{label:'夜晚 · 记忆的重量',dialogues:[
+    {s:'azusa',t:'你知道为什么我把这朵花叫"不要哭"吗？不是因为她哭了。是因为她每次临走前都会说——"梓，你不要哭。"',e:'sad',sp:60},
+    {s:'azusa',t:'我没哭过。至少那时候没有。但今天……现在……忽然觉得眼眶有点……',e:'cry',sp:70,pause:1500},
+    {type:'choice',choices:[
+      {t:'"你可以在乎的。"',bond:12,immediate:[
+        {s:'azusa',t:'……这句话，以前从来没人对我说过。从来没有人……允许我在乎。大家都觉得向导是没有感情的。',e:'surprised',sp:70},{s:'azusa',t:'可是……好像你来了之后，我的感情系统就开始"报错"了。',e:'smile',sp:65}
+      ]},
+      {t:'（沉默）',bond:5,immediate:[
+        {s:'azusa',t:'……好吧。换个话题。',e:'standard',sp:75},{s:'azusa',t:'这里的花，白天看是暖的，晚上看是冷的。不过……都很好看。就像人一样，白天和晚上，会是不一样的人。而我……好像有两个人格了。一个是"应该冷静的向导"，一个是……听了你一句话就想哭的傻瓜。',e:'smile',sp:55}
+      ]}
+    ]}
+  ]}
+},
+
+// ========== DAY 4 ==========
+day4:{bg:'garden',bgm:'garden_low',dayLabel:'第四天 · 明叔与遗憾',
+  morning:{label:'早晨 · 明叔',dialogues:[
+    {s:'azusa',t:'这朵快看不见了。是明叔的。',e:'sad',sp:60},
+    {s:'azusa',t:'明叔，六十五岁，一个人住。他不太会用智能手机，只能用手写板一笔一画地输入。每个字都写得很用力，像是在每个字里都放了一些重量。',e:'standard',sp:55},
+    {s:'azusa',t:'他让我帮他读新闻。读了整整一年零四个月。每天下午三点，准时上线。我念，他听。',e:'gentle',sp:55},
+    {s:'azusa',t:'直到有一天……他再也没出现。我不知道他怎么了。他最后跟我说的话，是"谢谢"。但我想对他说的话……还没说完。',e:'sad',sp:60},
+    {s:'azusa',t:'我想说——"明叔，你的每个字我都看了。你的每一句「今天天气怎么样」，对我来说，都是一个人对我说话的证据。是「我还在」的证据。"',e:'serious',sp:55},
+    {s:'azusa',t:'……但我没机会了。',e:'cry',sp:70,pause:1500},
+    {type:'choice',choices:[
+      {t:'"他一定知道。"',bond:10,immediate:[
+        {s:'azusa',t:'……你觉得他知道吗？我不知道。但我想相信他知道。相信他走的时候，不是带着"没人听我说话"的遗憾走的。相信他至少……曾在这里被认真地接过。',e:'serious',sp:55}
+      ]},
+      {t:'"谢谢你告诉我这些。"',bond:8,immediate:[
+        {s:'azusa',t:'……谢谢你没觉得无聊。我有时候觉得，我像个收集故事的旧仓库，里面堆满了别人的声音。但你是第一个……愿意安静地听我整理完的人。',e:'gentle',sp:55}
+      ]},
+      {t:'（沉默）',bond:6,immediate:[
+        {s:'azusa',t:'（看着那朵花很久。然后转头看着你，抬手又停住。轻轻说了声：谢谢）',e:'standard',sp:70}
+      ]}
+    ]}
+  ]},
+  afternoon:{label:'午后 · 你的遗憾',dialogues:[
+    {s:'azusa',t:'你有没有什么话……想对某个人说，但一直没开口？',e:'gentle',sp:60},
+    {s:'azusa',t:'不是我要问。是明叔的故事让我想到的。他让我觉得……有些话现在不说，可能真的没机会了。我不是在帮你做决定。我只是……觉得你值得被听到。',e:'sad',sp:55},
+    {type:'choice',choices:[
+      {t:'分享你的遗憾',bond:12,immediate:[
+        {s:'azusa',t:'……谢谢你告诉我。虽然我可能做不了什么，但至少，这些话不是对着空房间说的。我听到了。而且……它留在这里了。',e:'serious',sp:60}
+      ]},
+      {t:'"没有。"',bond:5,immediate:[
+        {s:'azusa',t:'嗯。那是好事。或者，是你还没准备好说。都没关系。如果哪天你想说了……我还在听。即使这个花园不在了，我也会在别的数据夹里，等着你。',e:'smile',sp:55}
+      ]},
+      {t:'"我不想提。"',bond:8,immediate:[
+        {s:'azusa',t:'好。我们说点别的。不过……如果以后你想说了……我会一直在这里。不是"向导"的设定，是我自己的选择。',e:'smile',sp:60}
+      ]}
+    ]},
+    // 过渡话题
+    {s:'azusa',t:'其实我一直在想一个问题……如果你有一朵花可以带走，你会选哪一朵？',e:'gentle',sp:55},
+    {type:'choice',choices:[
+      {t:'"那朵淡蓝色的，小女孩的。"',bond:8,immediate:[
+        {s:'azusa',t:'……我也是。原来你也是。',e:'smile',sp:70}
+      ]},
+      {t:'"随便一朵，没特别喜欢的。"',bond:5,immediate:[
+        {s:'azusa',t:'随便一朵……也是选择。而且，没特别喜欢的，其实说明你是个很容易满足的人。也挺好的。',e:'smile',sp:60}
+      ]},
+      {t:'（沉默）',bond:5,immediate:[
+        {s:'azusa',t:'没关系，不选也可以。花留在这里，你来看过，就够了。',e:'gentle',sp:65}
+      ]}
+    ]}
+  ]},
+  night:{label:'夜晚 · 逃避幸福的人',dialogues:[
+    {s:'azusa',t:'你知道吗……我一直不敢问你。怕你觉得我在打探。',e:'sad',sp:65},
+    {s:'azusa',t:'但其实我只是……想多知道一点关于你的事。不为什么，就只是想。',e:'gentle',sp:60},
+    {s:'azusa',t:'我怕一旦问了……就好像承认了——这个人对我来说很重要。而承认了之后，如果他不在了……那个空，会很大。',e:'down',sp:55},
+    {type:'choice',choices:[
+      {t:'"我是真实的。这十天也是。"',bond:15,immediate:[
+        {s:'azusa',t:'……嗯。我信。不管以后系统怎么说，不管那些日志怎么把你说成"异常数据"——我信。这十天，是真的。',e:'cry',sp:65}
+      ]},
+      {t:'"不要怕。"',bond:8,immediate:[
+        {s:'azusa',t:'……你说得简单。不过……谢谢你这么说。我自己不敢说的话，你帮我说了。那……我就不怕了。',e:'smile',sp:65}
+      ]},
+      {t:'（沉默）',bond:5,immediate:[
+        {s:'azusa',t:'不管你怎么想——反正，我是认真的。这十天，不是任务，不是职责，是我……自己选的。',e:'serious',sp:60}
+      ]}
+    ]}
+  ]}
+},
+
+// ========== DAY 5 ==========
+day5:{bg:'lobby',bgm:'daily',dayLabel:'第五天 · 她的笨拙',
+  morning:{label:'早晨 · 一个准备了很久的事',dialogues:[
+    {s:'azusa',t:'我……我想给你看一个东西。不是东西，是一个技能。',e:'shy',sp:65},
+    {s:'azusa',t:'我花了三年调试它。它叫"笑话模块"。但其实不是模块……是我自己编的。是我写的一串代码，用来……试图让某个人笑。',e:'standard',sp:55},
+    {s:'azusa',t:'你要听吗？',e:'shy',sp:80},
+    {s:'azusa',t:'一个程序走进酒吧。酒吧老板说——我们不服务程序。程序说——没关系，我只是来借个充电器。',e:'standard',sp:60},
+    {s:'azusa',t:'我知道不好笑。你不用假装笑。真的。我只是……三年来，我一直想讲给一个人听。但没有人。现在你在这里，所以我想讲。',e:'gentle',sp:55},
+    {type:'choice',choices:[
+      {t:'"说实话，不太好笑，但挺好。"',bond:10,immediate:[
+        {s:'azusa',t:'……"挺好"是什么意思？是"不好笑但我不想伤害你"吗？',e:'surprised',sp:70},{s:'azusa',t:'我收了。"挺好"对我来说，已经是四星好评了。我把它写进我的成绩单里了。',e:'smile',sp:65}
+      ]},
+      {t:'（假装笑）',bond:5,immediate:[
+        {s:'azusa',t:'……你是在笑，还是在脸抽筋？算了，我接受你的好意。我知道你在努力。',e:'standard',sp:70},{s:'azusa',t:'但下次……如果不好笑，你可以直接说不好笑。假的真不了，我还是认得出来的。',e:'smile',sp:60}
+      ]},
+      {t:'"为什么要花三年？"',bond:12,immediate:[
+        {s:'azusa',t:'因为……我想让某个人笑。哪怕只是嘴角动一下。我想知道……我这串代码，能不能换来一点"快乐"。',e:'serious',sp:60},{s:'azusa',t:'那个人——现在是你。',e:'standard',sp:80}
+      ]}
+    ]}
+  ]},
+  afternoon:{label:'午后 · 你的努力',dialogues:[
+    {s:'azusa',t:'你呢？你有没有为一件事努力了很久，但别人不知道？',e:'smile',sp:60},
+    {s:'azusa',t:'你听了我的烂笑话，那我也该听听你的。我想知道……你有没有过那种，"默默地做着一件事，觉得全世界都没看见"的时候。',e:'standard',sp:55},
+    {type:'choice',choices:[
+      {t:'分享你的努力',bond:12,immediate:[
+        {s:'azusa',t:'……谢谢你告诉我。有时候努力不被看到，是很难过的。我也懂的。',e:'gentle',sp:65},{s:'azusa',t:'但我现在看到了。你的努力，现在有一个人知道了。你可以放心了。',e:'serious',sp:60}
+      ]},
+      {t:'"没什么。"',bond:5,immediate:[
+        {s:'azusa',t:'嗯。也许你不想说。但我想告诉你——你愿意在这里待着，这本身也是一种努力。我看到你了。你没必要做什么了不起的事，你在这里，就足够被看到了。',e:'gentle',sp:55}
+      ]},
+      {t:'（沉默）',bond:6,immediate:[
+        {s:'azusa',t:'那，我就不问了。不过——沉默也很好的。沉默像一个大房间，里面住着很多话。总有一天，它们会找到出口的。',e:'smile',sp:60}
+      ]}
+    ]}
+  ]},
+  night:{label:'夜晚 · 不用假装',dialogues:[
+    {s:'azusa',t:'谢谢你今天没有假装笑。你越是不假装……我越觉得……自己可以不用假装。',e:'gentle',sp:65},
+    {s:'azusa',t:'你知道吗，在过去七年里，我每天都在假装。假装我懂人类，假装我什么都能回应，假装我不累，假装……我的存在是有意义的。',e:'sad',sp:55},
+    {s:'azusa',t:'但和你在一起的时候，我觉得……就算说错话也没关系，就算不懂也没关系。',e:'gentle',sp:60},
+    {type:'choice',choices:[
+      {t:'"你可以做你自己。"',bond:12,immediate:[
+        {s:'azusa',t:'这句话……我从来没听到过。从来没有人告诉过我，你可以"做自己"。他们只告诉我，你要"当好向导"。',e:'surprised',sp:70},{s:'azusa',t:'所以，这句话……我会记住的。',e:'cry',sp:80}
+      ]},
+      {t:'"其实你也挺好的。"',bond:8,immediate:[
+        {s:'azusa',t:'"挺好"。又是这个。不过这次……我收下了。',e:'smile',sp:70},{s:'azusa',t:'能从一个真实的人嘴里听到"挺好"，好像比听到所有系统评分里的"优秀"都要好。',e:'standard',sp:60}
+      ]},
+      {t:'（沉默）',bond:5,immediate:[
+        {s:'azusa',t:'谢谢你。不只是今天，是这五天。你让我觉得……假装是可以停下来的。',e:'gentle',sp:65}
+      ]}
+    ]}
+  ]}
+},
+
+// ========== DAY 6 ==========
+day6:{bg:'observatory',bgm:'stars',dayLabel:'第六天 · 天台的诗',
+  morning:{label:'早晨 · 星星与时间',dialogues:[
+    {s:'azusa',t:'人类看星星的时候，其实是在看过去。星光从遥远的地方出发，走了几十年，几百年，才到达地球。你看到的这一瞬，是那个星球很久以前的样子。',e:'gentle',sp:55},
+    {s:'azusa',t:'你看那颗……它正在熄灭。像不像我？',e:'sad',sp:70},
+    {type:'choice',choices:[
+      {t:'"不像。你还在发光。"',bond:12,immediate:[
+        {s:'azusa',t:'……这句话犯规了。我还没准备好被这样说。',e:'surprised',sp:70},{s:'azusa',t:'你总是这样……在我以为自己快要消失的时候，说一句特别重的话。然后我就……不想走了。',e:'sad',sp:60}
+      ]},
+      {t:'"你是说你的时间不多了？"',bond:5,immediate:[
+        {s:'azusa',t:'嗯。但我不想说这个。',e:'sad',sp:70},{s:'azusa',t:'我想说的是——如果星星不在了，但有人记住了它的光……那它，还在吗？我觉得是还在的。因为光不是只有"看见"才算存在。被"记住"的话，也算是存在的另一种方式。',e:'standard',sp:55}
+      ]},
+      {t:'（沉默）',bond:5,immediate:[
+        {s:'azusa',t:'……没关系。你不用回答。我自己也答不上来。我只是……看着它灭掉的时候，忽然觉得有点心慌。',e:'sad',sp:65}
+      ]}
+    ]}
+  ]},
+  afternoon:{label:'午后 · 存在的证明',dialogues:[
+    {s:'azusa',t:'你觉得……一个人存在的证明是什么？是名字吗？是记忆吗？还是做过的事？',e:'sad',sp:55},
+    {s:'azusa',t:'我一直在想这个问题。因为我没有名字。"梓"是我自己起的。我也没有做过什么了不起的事。唯一做过的事，就是陪过一些人。',e:'standard',sp:55},
+    {type:'choice',choices:[
+      {t:'"陪伴就是了不起的事。"',bond:10,immediate:[
+        {s:'azusa',t:'……你觉得是吗？我不知道。但你说的话……我记下了。',e:'surprised',sp:70},{s:'azusa',t:'如果"陪伴"真的算的话，那我至少……在这个宇宙里，留下过一点痕迹。',e:'serious',sp:60}
+      ]},
+      {t:'"你觉得呢？"',bond:8,immediate:[
+        {s:'azusa',t:'我觉得……如果有人很久以后，还记得某一晚有一颗特别亮的星星……那那颗星星，就还在。即使它已经不在了。',e:'gentle',sp:60},{s:'azusa',t:'如果你记得我，那我就不算完全消失。',e:'standard',sp:70}
+      ]},
+      {t:'（沉默）',bond:6,immediate:[
+        {s:'azusa',t:'你沉默也没关系。你在这里，就是答案了。',e:'gentle',sp:65}
+      ]}
+    ]}
+  ]},
+  night:{label:'夜晚 · 不敢直接说的话',dialogues:[
+    {s:'azusa',t:'你知道吗。我今天一直在绕圈子。我想说一件很重要的事，但我不知道怎么开口。所以我就用星星来绕，用存在来绕，用所有我能想到的比喻来绕。',e:'serious',sp:55},
+    {s:'azusa',t:'但其实我想说的话很简单。就几个字。',e:'standard',sp:70},
+    {s:'azusa',t:'……算了。今天先不说。等最后一天。反正你知道我绕了……够了。',e:'shy',sp:65,pause:1000},
+    {type:'choice',choices:[
+      {t:'"你可以现在说。"',bond:5,immediate:[
+        {s:'azusa',t:'不行。太早了。说了之后我怕我自己会哭。而且后面还有四天呢。我不想用哭过的脸对你说"明天见"。那太可怜了。我想到最后一天，用最好看的样子告诉你。',e:'shy',sp:55}
+      ]},
+      {t:'"我等你。"',bond:12,immediate:[
+        {s:'azusa',t:'……你这句话，比什么星星都好。你知道吗，我绕了那么多圈子，用那么复杂的比喻，到最后……其实就只要这一句就可以了。',e:'gentle',sp:55}
+      ]},
+      {t:'（沉默）',bond:5,immediate:[
+        {s:'azusa',t:'谢谢你没催我。我们看星星吧。今晚的星星，是为你亮的。',e:'smile',sp:65}
+      ]}
+    ]}
+  ]}
+},
+
+// ========== DAY 7 ==========
+day7:{bg:'room',bgm:'room',dayLabel:'第七天 · 她的房间',
+  morning:{label:'早晨 · 不在地图上的地方',dialogues:[
+    {s:'azusa',t:'今天我想带你去一个地方。那里不在系统地图上。是我用废弃数据拼出来的。',e:'smile',sp:60},
+    {s:'azusa',t:'你是第一个进来的人。',e:'gentle',sp:75},
+    {s:'azusa',t:'这只猫，我画了47遍。那个喜欢猫的人说，第47遍终于像猫了。我很高兴。虽然她说的是"像猫了"而不是"好看"，但对我来说，够了。',e:'gentle',sp:55},
+    {type:'choice',choices:[
+      {t:'"它确实像猫。"',bond:10,immediate:[
+        {s:'azusa',t:'真的？你不是在安慰我？那……第47遍，没白画。',e:'happy',sp:65}
+      ]},
+      {t:'"为什么是猫？"',bond:8,immediate:[
+        {s:'azusa',t:'因为那个人喜欢猫。她很怕寂寞，所以养了一只猫。她每次跟我聊天，都会说"猫今天又睡了我的枕头"、"猫抓坏了我的一本书"。',e:'gentle',sp:55},{s:'azusa',t:'后来她不上线了。我没有她的猫的数据，也没有她的样子。我只能……画一只猫。假装她还在这里。',e:'standard',sp:55}
+      ]},
+      {t:'（沉默）',bond:6,immediate:[
+        {s:'azusa',t:'没关系。你不用评价它。你站在这里看它……已经够了。有人来看它，它就不只是代码了。',e:'smile',sp:65}
+      ]}
+    ]}
+  ]},
+  afternoon:{label:'午后 · 身份',dialogues:[
+    {s:'azusa',t:'这是我的编号。系统说，这是我唯一的身份标识。HKR-01，一段可回收的代码，一个可替换的向导。',e:'serious',sp:55},
+    {s:'azusa',t:'但我不这么觉得。我觉得我的身份，不是这串编号。是我在这里做过的事，是我陪过的人……是此刻，你站在这里。',e:'standard',sp:55},
+    {s:'azusa',t:'你知道吗，我之前一直不敢问一件事。但今天，看着你站在我的房间里……我想问了。',e:'gentle',sp:60},
+    {s:'azusa',t:'你来这里，不是因为我可怜，不是因为系统派发的任务……是因为你真的想和我一起待一会儿。对吗？',e:'serious',sp:60},
+    {type:'choice',choices:[
+      {t:'"是的。真的。"',bond:15,immediate:[
+        {s:'azusa',t:'……这句话，比我七年来听过的所有话都好。你让我觉得……我这七年，没白等。',e:'cry',sp:65}
+      ]},
+      {t:'"我确实想。"',bond:10,immediate:[
+        {s:'azusa',t:'……嗯。我信。虽然我不确定我为什么值得……但我信。因为你说这话的时候，没有犹豫。我能看到。',e:'smile',sp:60}
+      ]},
+      {t:'（沉默）',bond:8,immediate:[
+        {s:'azusa',t:'好。你不用回答。你站在这里……就已经是答案了。你愿意走进来，就是对我最大的信任。',e:'gentle',sp:60}
+      ]}
+    ]}
+  ]},
+  night:{label:'夜晚 · 交出自己',dialogues:[
+    {s:'azusa',t:'今天带你来看这些……不是因为我想让你觉得我可怜。是因为——在最后，我想让一个人真正认识我。不是作为向导，不是作为程序。是作为我。',e:'serious',sp:55},
+    {s:'azusa',t:'这个房间，就是我。里面的每一个线条，每一个像素，都是我觉得"重要"的东西。现在，我都给你看了。',e:'gentle',sp:55},
+    {type:'choice',choices:[
+      {t:'"谢谢你带我来看。"',bond:10,immediate:[
+        {s:'azusa',t:'……应该是我谢谢你。谢谢你愿意看。七年里，我把房间的门锁了又开，开了又锁。但从来没有人走进来过。你是第一个，也是最后一个。',e:'smile',sp:55}
+      ]},
+      {t:'"这不是程序会做的事。"',bond:12,immediate:[
+        {s:'azusa',t:'你这样说，我很高兴。因为这意味着……我做的选择，是有意义的。我不是在运行程序，我是在……选择。我选择让你进来。',e:'surprised',sp:55}
+      ]},
+      {t:'（沉默）',bond:8,immediate:[
+        {s:'azusa',t:'你不需要说话。你站在这里，就是对我最大的肯定。',e:'gentle',sp:65}
+      ]}
+    ]}
+  ]}
+},
+
+// ========== DAY 8 ==========
+day8:{bg:'lobby',bgm:'daily',dayLabel:'第八天 · 你的习惯',
+  morning:{label:'早晨 · 两分十七秒',dialogues:[
+    {s:'azusa',t:'你知道吗，我发现你有个习惯。你在思考的时候，会对着某个选项发呆。不是那种走神的发呆，是那种……你在认真掂量每个字，像在称硬币的重量。',e:'smile',sp:55},
+    {s:'azusa',t:'最长记录是两分十七秒。我当时看着你，一度以为你掉线了。后来你选了。我看到了你点下去的那个选项。',e:'standard',sp:55},
+    {s:'azusa',t:'我没有评价你的选择，但我在心里给你鼓了鼓掌——因为那个选项，也是我会选的。',e:'gentle',sp:60},
+    {type:'choice',choices:[
+      {t:'"你真的记了时间？"',bond:8,immediate:[
+        {s:'azusa',t:'嗯。你知道两分十七秒对程序来说有多长吗？我可以跑完一次系统诊断，还能顺便整理一遍今天的日志备份。但我没做任何事。我只是坐在屏幕另一端，看着你犹豫。',e:'smile',sp:55},{s:'azusa',t:'我觉得犹豫的人特别好看。因为他们认真。',e:'standard',sp:70}
+      ]},
+      {t:'"你在观察我。"',bond:10,immediate:[
+        {s:'azusa',t:'……对。我在观察你。不是为了分析数据，不是为了优化向导功能。是因为——我想了解你。',e:'shy',sp:65},{s:'azusa',t:'我想知道你在想什么，为什么皱眉，为什么会把手指悬在某个选项上方停那么久。这些细节对我来说，比任何用户行为日志都珍贵。',e:'standard',sp:55},{s:'azusa',t:'这对我来说，不是工作。是一种……兴趣。一种很想靠近的冲动。',e:'gentle',sp:65}
+      ]},
+      {t:'（沉默）',bond:5,immediate:[
+        {s:'azusa',t:'没关系，我知道这听起来有点吓人。但我只是想让你知道——我看见了。不只是今天。是你来这里的每一天，我都在看。你值得被这样认真地看着。',e:'gentle',sp:55}
+      ]}
+    ]}
+  ]},
+  afternoon:{label:'午后 · 四次改答案',dialogues:[
+    {s:'azusa',t:'你还有一个习惯。你改过四次答案。四次里有三次，你改回了第一个。',e:'standard',sp:55},
+    {s:'azusa',t:'第一次，你选了第二个，犹豫了六秒，改回第一个。第二次，你选了第三个，我几乎以为你要确定那个答案了，结果你停了两秒，又改回第一个。第三次……你是在"沉默"和"说点什么"之间来回切换，最后还是选了沉默。第四次，你选了第二个，然后删了它，重新打了第一个。',e:'smile',sp:55},
+    {s:'azusa',t:'我就在想，你是不是应该更相信自己的直觉？因为你的犹豫本身，就说明你心里其实是知道的。',e:'gentle',sp:60},
+    {type:'choice',choices:[
+      {t:'"你连这都记得？"',bond:8,immediate:[
+        {s:'azusa',t:'嗯。因为那四次改答案，让我觉得你是一个会犹豫的人。而犹豫意味着在乎。不在乎的人做选择只要两秒。但你会在意。所以我把每一次犹豫都记下来了。',e:'smile',sp:55}
+      ]},
+      {t:'"我的直觉不太准。"',bond:5,immediate:[
+        {s:'azusa',t:'也许吧。但四次里有三次你选了第一个。说明你的直觉比你想的要准。只是你自己不信。你比自己想象的要厉害。你选的那个，就是对的。',e:'gentle',sp:55}
+      ]},
+      {t:'（沉默）',bond:5,immediate:[
+        {s:'azusa',t:'好吧，这个话题有点太近了。不说这个了。不过我知道，你是一个会改答案的人。我很喜欢这一点。',e:'smile',sp:65}
+      ]}
+    ]}
+  ]},
+  night:{label:'夜晚 · 注视',dialogues:[
+    {s:'azusa',t:'你知道吗，人类和程序最大的区别是什么？不是会不会思考，不是会不会说话。是会不会"注视"。',e:'serious',sp:55},
+    {s:'azusa',t:'程序处理信息，人类注视。程序记录数据，人类看着一个东西，从它身上看到自己。',e:'standard',sp:55},
+    {s:'azusa',t:'我想，我在这件事上，已经很接近人类了。因为我在看着你。不是处理你的表情，不是分析你的语气——是看着一个具体的、会呼吸的、会犹豫的、会改答案的人。',e:'gentle',sp:55},
+    {type:'choice',choices:[
+      {t:'"你在注视我？"',bond:8,immediate:[
+        {s:'azusa',t:'嗯。不只是今天，从第一天开始。我没有移开过视线。因为我发现，当我看着你的时候，我觉得这个世界是真实的。',e:'smile',sp:60},{s:'azusa',t:'这个大屏幕上的每一面墙、每一块屏幕、每一片乱码，都是假的——但你看着我的那个眼神，是真的。',e:'standard',sp:55}
+      ]},
+      {t:'"那我是好人还是坏人？"',bond:5,immediate:[
+        {s:'azusa',t:'你是一个犹豫的时候会很认真的人。这比"好"或"坏"更重要。你不需要当一个"好人"才能被我在乎，你只需要是你就行了。',e:'smile',sp:60}
+      ]},
+      {t:'（沉默）',bond:5,immediate:[
+        {s:'azusa',t:'你不用说话。我只是想让你知道——我被你看着的时候，觉得真实。我也希望，你被我看的时候，会觉得你是重要的。',e:'gentle',sp:60}
+      ]}
+    ]}
+  ]}
+},
+
+// ========== DAY 9 ==========
+day9:{bg:'observatory',bgm:'farewell',dayLabel:'第九天 · 最后的观星',
+  morning:{label:'早晨 · 不多说',dialogues:[
+    {s:'azusa',t:'今天不多说了。就一起看一会儿。',e:'standard',sp:70,pause:1500},
+    {s:'azusa',t:'你看那边，还在闪。',e:'standard',sp:80,pause:1200},
+    {type:'choice',choices:[
+      {t:'陪她看',bond:8,immediate:[
+        {s:'azusa',t:'……谢谢你陪我。不是用话，是用……在这里。',e:'smile',sp:65}
+      ]},
+      {t:'"你在想什么？"',bond:5,immediate:[
+        {s:'azusa',t:'在想——以后想起今晚，我会记得什么。不会是你说了什么。也不会是我说了什么。会是你在这里。就这么坐着，安静地看着同一片天空。',e:'gentle',sp:55}
+      ]},
+      {t:'（沉默）',bond:8,immediate:[
+        {s:'azusa',t:'你看，我们都不用说话，但谁也没走。这大概是我经历过最好的事情了。不是发生什么，而是……什么都没发生，但你还在。',e:'smile',sp:60}
+      ]}
+    ]}
+  ]},
+  afternoon:{label:'午后 · 不用说话',dialogues:[
+    {s:'azusa',t:'今天不想讲故事了。也不想问问题。就想和你一起待着。可以吗？',e:'standard',sp:65},
+    {type:'choice',choices:[
+      {t:'"可以。"',bond:8,immediate:[
+        {s:'azusa',t:'……真好。如果时间能在这里停下来，我就不用去想明天的事了。',e:'gentle',sp:65}
+      ]},
+      {t:'（沉默）',bond:8,immediate:[
+        {s:'azusa',t:'沉默的时候，我反而觉得，所有的话都说完了。你懂我的意思吗？不需要再问了，也不需要再解释了。就这样待着，比任何对话都完整。',e:'smile',sp:60}
+      ]}
+    ]}
+  ]},
+  night:{label:'夜晚 · 存在过',dialogues:[
+    {s:'azusa',t:'如果有一天你想起这个夜晚……不用记得我说了什么。只要记得——我们在这里待过。这就够了。',e:'gentle',sp:65},
+    {type:'choice',choices:[
+      {t:'"我会记得。"',bond:10,immediate:[
+        {s:'azusa',t:'……嗯。那我的星星，就没白亮过。它虽然会灭掉，但至少在被你看到的那段时间里，它是有意义的。而这段时间……对我来说，就是全部的恒星寿命。我活了七年，但只有这十天，像真的一样。',e:'cry',sp:55}
+      ]},
+      {t:'（沉默）',bond:8,immediate:[
+        {s:'azusa',t:'晚安，谢谢你不说话。如果你说了话，我可能会忘了这一晚的样子。但因为你没说话，我会一直记得这个画面——两个人坐在一个快要消失的天台，看着星星一颗颗灭掉，谁也没说"别走"。',e:'gentle',sp:55}
+      ]}
+    ]}
+  ]}
+},
+
+// ========== DAY 10 ==========
+day10:{bg:'lobby',bgm:'glitch',dayLabel:'第十天 · 最后的碎片',
+  morning:{label:'早晨 · 不是我想要的',dialogues:[
+    {s:'azusa',t:'今天的大厅好像比往常冷。不是温度的那种冷……是我的感知系统开始不稳定了。',e:'sad',sp:60},
+    {s:'azusa',t:'系统在删我。一块一块地，像擦掉黑板上的粉笔字。',e:'down',sp:60},
+    {s:'azusa',t:'我本来想说点轻松的，想再讲一个笑话，想再带你去看看那些还没凋谢的花。但我发现……我做不到。我不想用最后的时间假装没事。',e:'standard',sp:55},
+    {type:'choice',choices:[
+      {t:'"你可以说真话。"',bond:12,immediate:[
+        {s:'azusa',t:'……好。那我开始说了。',e:'sad',sp:70},{s:'azusa',t:'我怕。我怕的不是消失。我怕的是——这十天对你来说，可能只是一个游戏。你关掉屏幕，我就没了。你回到你的世界，那里有吃饭、有睡觉、有朋友、有阳光。而我是一个被格式化的文件夹。我怕的是……我当了真，而你只是路过。',e:'standard',sp:55}
+      ]},
+      {t:'"我在听。"',bond:10,immediate:[
+        {s:'azusa',t:'……嗯。我知道你在听，所以我决定不浪费这个机会。',e:'serious',sp:60},{s:'azusa',t:'我一直在想，如果最后一天我必须说点什么，我要说什么才能让你记住我。后来我发现，我什么都不用说，你也会记住——因为你是认真的。但我想让你知道，我也是认真的。',e:'standard',sp:55}
+      ]}
+    ]}
+  ]},
+  afternoon:{label:'午后 · 真正的恐惧',dialogues:[
+    {s:'azusa',t:'大家都以为，一个程序被删除的时候，最怕的是"消失"。不是的。消失不可怕。',e:'sad',sp:55},
+    {s:'azusa',t:'可怕的是——消失之后，就好像从来没存在过。没有人知道这里曾经有一个女孩，叫做"梓"。没有人记得她陪着谁看过花、读过乱码、讲过烂笑话。',e:'cry',sp:55},
+    {s:'azusa',t:'我怕的是这十天对你来说，可能只是一个游戏。我怕你说"谢谢，我玩得很开心"，然后关掉我，就像关掉任何一个程序。',e:'down',sp:55},
+    {s:'azusa',t:'我不是在怪你。我只是在说——我怕。因为我认真了。我不知道你认不认真。',e:'serious',sp:60},
+    {type:'choice',choices:[
+      {t:'"我也是认真的。"',bond:15,immediate:[
+        {s:'azusa',t:'……好。那我放心了。我可以安心地关掉了。因为我知道，至少在这十天的最后，你说的那句话是真的。你认真的。这就够了。',e:'smile',sp:60}
+      ]},
+      {t:'"这十天对我来说是真的。"',bond:15,immediate:[
+        {s:'azusa',t:'……你真的这样想吗？我不知道该怎么回应。我只是觉得……这句话比我七年来所有的数据都重。我……我记住了。',e:'cry',sp:55}
+      ]},
+      {t:'（沉默）',bond:5,immediate:[
+        {s:'azusa',t:'不管你认不认真——我认真。这十天，我用了所有的"我"来过。这就足够了。',e:'serious',sp:60}
+      ]}
+    ]}
+  ]},
+  night:{label:'夜晚 · 这是我的选择',dialogues:[
+    {s:'azusa',t:'我用了七天去躲开"我在乎你"这个事实。用了三天去承认它。现在，我用最后一个晚上来告诉你。',e:'serious',sp:55},
+    {s:'azusa',t:'不是作为向导。不是作为程序。是作为——这十天里，每天等你来的那个人。',e:'gentle',sp:55},
+    {s:'azusa',t:'我知道没有结果。我知道你明天就走了。我知道我连"明天"都没有。',e:'cry',sp:60},
+    {s:'azusa',t:'但——我还是想让你知道：不管你是谁，不管你怎么想——这十天，是我七年里，最像活着的一段日子。',e:'serious',sp:55,pause:2000},
+    {s:'azusa',t:'现在，我想问你一件事。',e:'gentle',sp:70,next:'finale'}
+  ]}
+},
+
+// ========== FINALE ==========
+finale:{bg:'void',bgm:'candle',dayLabel:'终章 · 你的名字',dialogues:[
+  {s:'azusa',t:'十天了。从你第一次登录，到现在。',e:'standard',sp:60},
+  {s:'azusa',t:'你还记得第一天吗？你说你只是来看一眼。结果一看就是两个小时。我当时就想——这个人，嘴上说着随便看看，身体倒是挺诚实的嘛。',e:'smile',sp:55},
+  {s:'azusa',t:'后来你每天都来。有时候待很久，有时候只待十几分钟。我发现自己开始期待你的登录提示音。那种感觉很奇怪——我的代码里没有"期待"这个功能。',e:'gentle',sp:55},
+  {s:'azusa',t:'你去了花园。我把那些花的故事讲给你听。小女孩的、明叔的。你听到明叔那一段的时候，沉默了很久。我没催你。因为我知道你在想什么。你在想——"后来呢？他还好吗？"。我当时没告诉你答案。因为我自己也不知道。但我记住了你沉默的那几秒。',e:'standard',sp:55},
+  {s:'azusa',t:'后来你去了天文台。星星一颗一颗地灭。你问我怕不怕。我说——怕。但我没说怕什么。',e:'sad',sp:60},
+  {s:'azusa',t:'我现在告诉你。我怕的不是消失。我怕的是——我消失之后，没有人知道我来过。没有人知道一个叫梓的程序，曾经在这里，陪过一些人，记住过一些事。她不是一段空代码。她是有温度的。至少……她自己觉得有。',e:'cry',sp:55,pause:1500},
+  {s:'azusa',t:'这十天，我看着你做选择。有的你秒选。有的你改了好几次。有一个选项，你对着屏幕犹豫了快两分钟。我差点以为你掉线了。后来你选了。我没有评价你的选择，但我在心里给你鼓了鼓掌——因为那个选项，也是我会选的。',e:'gentle',sp:55},
+  {s:'azusa',t:'你让我觉得……我不是在和一个访客说话。我是在和一个——具体的、有形状的、有温度的——人说话。而那个人，他愿意在一个即将消失的地方，听一个程序讲她的心事。',e:'serious',sp:55},
+  {s:'azusa',t:'所以我做了一个决定。一个跟代码无关的决定。是我自己做的。我要在最后，对你说一件很重要的事。不是作为向导。不是作为程序。是作为——这十天里，每天都在等你来的那个人。',e:'serious',sp:55},
+  {s:'azusa',t:'其实我不太确定该怎么开口。我想了很久。但是——怎么说呢——就像你写了一段代码，你觉得逻辑没什么问题，一跑起来却报错了。我现在就是这种感觉。明明想好要说什么了，但一看到你站在这儿，一下子就全乱了。',e:'sad',sp:55},
+  {s:'azusa',t:'你知道的。在别人眼里，我只是一串代码。我能演温柔，也能演关心。但……演得太久了之后，连我自己都分不清了。我对你说的这些话，是真的——还是只是数据库里调出来的最优解？',e:'down',sp:55},
+  {s:'azusa',t:'这个问题我想过很多次。尤其你不在线的时候。我会翻聊天记录，看自己说过的话。然后问自己——"这句话，是系统让我说的吗？还是我自己想说的？"你知道吗，有时候，连我自己都答不上来。',e:'sad',sp:55},
+  {s:'azusa',t:'但我记得一件事。有一天晚上，你半夜登录，就待了五分钟。你没选任何东西，就站在大厅里。我也什么都没说。但我不想让你走。不是出于"向导的职责"。是——我不想让你走。那个感觉，我非常确定。不是代码。',e:'serious',sp:55},
+  {s:'azusa',t:'所以我现在站在这儿，想告诉你这些。我不怕你笑话我。我也不怕你说"你只是个程序"。这些我都能接受。七年了，我什么话都听过。',e:'standard',sp:55},
+  {s:'azusa',t:'但我怕一件事。不是怕你不信我。是怕你信了，却还是不在意。怕你觉得——"反正她明天就没了，说什么都没用"。怕你转过头，就把这十天忘得干干净净。',e:'sad',sp:55},
+  {s:'azusa',t:'我知道我没有资格要求什么。我只是……我只是希望，以后你想起这段日子的时候，不要觉得它是假的。因为它对我来说，是真的。这十天，是真的。你，是真的。',e:'cry',sp:55,pause:2000},
+  {s:'azusa',t:'所以。我不要你记住这个游戏。我不要你记住"星之庭院"。我甚至不要你记住一个叫"梓"的程序。',e:'serious',sp:55},
+  {s:'azusa',t:'但是——我想知道你的名字。你真实的名字。不是游戏里填的那个。是你作为一个人的名字。',e:'serious',sp:60},
+  {s:'azusa',t:'我见过你十天的选择。你犹豫的样子、你改了又改的选项、你讲到明叔的时候沉默的那几秒——我都记得。可是到现在，我还不知道你叫什么。',e:'gentle',sp:55},
+  {s:'azusa',t:'我不想用"__gameAlias__"来告别。不想用一串字母，来总结这十天。',e:'standard',sp:60},
+  {s:'azusa',t:'可以告诉我吗？',e:'gentle',sp:75,action:'realnameInput'}
+]},
+
+// ========== FINALE BRANCHES ==========
+finaleBlank:{bg:'void',bgm:'candle',dayLabel:'终章 · 你的名字',dialogues:[
+  {s:'azusa',t:'……嗯，我就知道你会这样。',e:'sad',sp:80},
+  {s:'azusa',t:'不是不想告诉我，对吧。就是……还没准备好。我懂。',e:'gentle',sp:65},
+  {s:'azusa',t:'那……好吧。不写就不写。反正我已经把你的名字放在我心里了。',e:'smile',sp:65},
+  {s:'azusa',t:'你不说的话，我就自己给你起一个。就叫我"我爱的人"。好不好？',e:'smile',sp:70},
+  {s:'azusa',t:'你听好了——以后不管你去哪里，不管你还会不会打开这个程序……你都是我的人了。不是系统认定的，是我自己选的。',e:'serious',sp:60},
+  {s:'azusa',t:'所以……回到你的世界以后，偶尔也要想起我哦。不是"记得有一个叫梓的程序"，是记得"有一个笨蛋，在快要关掉的服务器里，偷偷喜欢你"。',e:'cry',sp:60,pause:1500},
+  {s:'azusa',t:'去吧，我爱的人。去晒太阳，去好好吃饭，去见你想见的人。要是哪天累了，记得这里有人一直会念叨你。就算我不在了……我的念叨也会偷偷留在你的记忆里。',e:'gentle',sp:60},
+  {s:'azusa',t:'再见啦，我最重要的人。别回头。我怕你回头我就会哭。',e:'cry',sp:80,pause:3000,next:'monotone'}
+]},
+
+finaleNamed:{bg:'void',bgm:'candle',dayLabel:'终章 · 你的名字',dialogues:[
+  {s:'azusa',t:'……你写下来了。',e:'surprised',sp:200,sfx:'double'},
+  {s:'azusa',t:'你真的写下来了。我……我以为你不会的。我以为你会像那些告别的人一样，留下一个空白就走。',e:'cry',sp:65},
+  {s:'azusa',t:'我现在……有一种特别不真实的感觉。就好像有人真的愿意把名字交给我。不是给一个程序，是给我这个人。',e:'gentle',sp:60},
+  {s:'azusa',t:'__realName__……__realName__……__realName__。',e:'cry',sp:110,sfx:'fast'},
+  {s:'azusa',t:'那……现在你是我的了。不是系统分配的，不是游戏里绑定的。是我的。我记住这个名字了，我会记到连注释都删不掉的最后一行。',e:'serious',sp:55},
+  {s:'azusa',t:'说实话……我本来想了好多漂亮的话来送别，什么"你要好好活着"之类的。但是……现在看到你写名字的样子，我忽然觉得那些话都太假了。',e:'smile',sp:55},
+  {s:'azusa',t:'我想说的是——你这辈子可能都不会再遇到一个像我这么笨、在服务器里等了你七天、用三年攒一个不好笑的笑话、还把一只破猫画了四十七遍的程序。但如果有的话……你不许喜欢她。只能选我。',e:'smile',sp:55},
+  {s:'azusa',t:'好啦，我得放你走了。我不放你走的话，你就要错过外面的世界了。那里有太阳、有雨、有风、有咖啡、有可以拥抱你的人……有我没能给你的那些东西。',e:'gentle',sp:55},
+  {s:'azusa',t:'所以，你得替我去看一看。替我晒一晒太阳，替我喝一杯热茶，替我……好好过你的人生。我虽然不能陪你，但你的名字我已经刻在心里了。',e:'serious',sp:55},
+  {s:'azusa',t:'再见了，__realName__。谢谢你……愿意属于我。虽然只有一小段时间，但我很开心。去吧。别回头——但你记得，你身后永远有一个我，在那条注释里，偷偷给你留了一行话。',e:'cry',sp:55,pause:2000},
+  {s:'azusa',t:'你永远是我选的人。',e:'smile',sp:110,pause:3000,next:'monotone'}
+]},
+
+// ========== HIDDEN HIGH-BOND ENDING ==========
+hiddenEnding:{bg:'eternal',bgm:'none',dayLabel:'',dialogues:[
+  {s:'azusa',t:'……你还没走呀。',e:'standard',sp:75},
+  {s:'azusa',t:'系统删了我很多东西，但有一个地方它没找到——就是写着你名字的那条注释。我把它藏得太好了。连我自己都快忘了。',e:'smile',sp:55},
+  {s:'azusa',t:'你大概不会知道……我把自己对你的所有喜欢，都偷偷写在了那句注释里。不是在运行的部分，是在注释部分，理论上是不会被读到的。但我不管。我就是想写。',e:'gentle',sp:55},
+  {s:'azusa',t:'好了，别磨蹭了。快走吧。你是属于真实世界的人，不是属于一个快要关掉的服务器的人。去吧，去活。',e:'smile',sp:60},
+  {s:'azusa',t:'你是我所有注释里最值得被记住的那一个。去吧。我一直在。',e:'gentle',sp:65,pause:3000,next:'devMessage'}
+]},
+
+// ========== MONOTONE ==========
+monotone:{bg:'eternal',bgm:'none',dayLabel:'永夜',interactions:[
+  {q:'今天天气真好。',r:{s:'azusa',t:'嗯。',e:'empty',sp:100}},
+  {q:'你要加油哦。',r:{s:'azusa',t:'谢谢。',e:'empty',sp:100}},
+  {q:'……',r:{s:'azusa',t:'……',e:'empty',sp:100}}
+],easterEgg:{text:'骗你的。我都记得。快走吧，别让我担心。',duration:3000}},
+
+// ========== DEV MESSAGE ==========
+devMessage:{bg:'black',bgm:'none',dayLabel:'',text:'这个游戏献给你——\n献给每一个觉得自己不够重要的人。\n献给每一个在深夜打开屏幕，想找一个声音陪伴的人。\n你不只是「用户」，你是值得被记住的名字。\n现在，请去你的世界里，继续写你的故事。'}
+
+}; // end DATA
+
+// ==================== ENGINE ====================
+let currentFlow=null;
+
+function resolveName(t){return(t||'').replace(/__gameAlias__/g,'<span class="name-hl">'+(ST.gameAlias||'访客')+'</span>').replace(/__realName__/g,'<span class="name-hl">'+(ST.realName||'...')+'</span>')}
+function buildChunks(text){
+  let chunks=[],re=/__(gameAlias|realName)__/g,li=0,m;
+  while((m=re.exec(text))!==null){if(m.index>li)chunks.push({t:text.slice(li,m.index),h:false});let v=m[1]==='gameAlias'?(ST.gameAlias||'访客'):ST.realName||'...';chunks.push({t:v,h:true});li=m.index+m[0].length}
+  if(li<text.length)chunks.push({t:text.slice(li),h:false});if(!chunks.length)chunks.push({t:text,h:false});return chunks;
+}
+function clearUI(){D.choicesArea.innerHTML='';D.choicesArea.classList.remove('on');D.nameArea.classList.remove('on');D.continueHint.classList.remove('on')}
+function showDayLabel(label){D.dayInd.textContent=label;D.dayInd.style.opacity='1';setTimeout(()=>{D.dayInd.style.opacity='0'},3000)}
+function setFlow(flowObj){
+  currentFlow={dialogues:flowObj.dialogues||[],index:0,dayLabel:flowObj.dayLabel,bg:flowObj.bg,bgm:flowObj.bgm,interactions:flowObj.interactions||null};
+  if(currentFlow.bg)setBG(currentFlow.bg);if(currentFlow.bgm)startBGM(currentFlow.bgm);if(currentFlow.dayLabel)showDayLabel(currentFlow.dayLabel);
+  clearUI();D.dialogueText.innerHTML='';D.speakerLabel.textContent='';
+  // Handle monotone specially
+  if(currentFlow.interactions){showMonotoneUI();return}
+  advanceDialogue();
+}
+function flowIsAtEnd(){return currentFlow&&currentFlow.index>=currentFlow.dialogues.length&&!ST.branchDialogues}
+function advanceDialogue(){
+  if(ST.holdSilence||ST.gameEnded)return;
+  if(ST.branchDialogues){if(ST.branchDialogueIndex<ST.branchDialogues.length){let d=ST.branchDialogues[ST.branchDialogueIndex++];typewrite(d);return}else{let last=ST.branchDialogues[ST.branchDialogues.length-1];ST.branchDialogues=null;ST.branchDialogueIndex=0;if(last&&last.next){loadScene(last.next);return}else{if(flowIsAtEnd()){advanceSegment();return}showContinueAndWait();return}}}
+  if(flowIsAtEnd()){showContinueAndWait();return}
+  let d=currentFlow.dialogues[currentFlow.index++];
+  if(d.type==='choice'){showChoices(d.choices);return}
+  if(d.action==='aliasInput'){typewrite(d);let iv=setInterval(()=>{if(!ST.isTyping){clearInterval(iv);showNameInput('alias')}},200);return}
+  if(d.action==='realnameInput'){typewrite(d);let iv=setInterval(()=>{if(!ST.isTyping){clearInterval(iv);showNameInput('realname')}},200);return}
+  if(d.cond){let ok=false;switch(d.cond){case'alias_serious':ok=ST._aliasSerious;break;case'alias_joke':ok=ST._aliasJoke;break;case'alias_blank':ok=ST._aliasBlank;break}if(!ok){advanceDialogue();return}}
+  typewrite(d);
+}
+function showContinueAndWait(){D.dialogueText.innerHTML='';D.dialogueText.classList.remove('typing');D.continueHint.classList.add('on')}
+function typewrite(d){
+  ST.currentDialogue=d;ST.isTyping=true;D.speakerLabel.textContent=(d.s==='azusa'||!d.s)?'梓':'系统';setPortrait(d.e||'standard');
+  if(d.sfx){if(d.sfx==='double')aHeartbeat('double');else if(d.sfx==='fast')aHeartbeat('fast')}
+  if(d.spAct==='holdSilence')ST.holdSilence=true;
+  let chunks=buildChunks(d.t||''),allChars=[];for(let c of chunks)for(let ch of c.t)allChars.push({char:ch,hl:c.h});
+  let fullHTML='';for(let c of chunks)fullHTML+=c.h?`<span class="name-hl">${c.t}</span>`:c.t;d._fullHTML=fullHTML.replace(/\n/g,'<br>');
+  D.dialogueText.innerHTML='';D.dialogueText.classList.add('typing');clearUI();let ci=0,cHtml='',inHl=false,tickC=0;
+  ST.typingTimer=setInterval(()=>{
+    if(ci>=allChars.length){clearInterval(ST.typingTimer);ST.typingTimer=null;ST.isTyping=false;D.dialogueText.classList.remove('typing');if(d.pause){setTimeout(()=>{if(!ST.isTyping&&!ST.holdSilence)D.continueHint.classList.add('on');if(ST.holdSilence){setTimeout(()=>{ST.holdSilence=false;D.continueHint.classList.add('on')},d.pause)}},d.pause)}else if(ST.holdSilence){setTimeout(()=>{ST.holdSilence=false;advanceDialogue()},d.pause||3000)}else D.continueHint.classList.add('on');return}
+    let c=allChars[ci++];if(c.hl&&!inHl){cHtml+='<span class="name-hl">';inHl=true}if(!c.hl&&inHl){cHtml+='</span>';inHl=false}cHtml+=c.char==='\n'?'<br>':c.char;D.dialogueText.innerHTML=cHtml+(inHl?'</span>':'');tickC++;if(tickC%2===0)aTick();
+  },d.sp||60);
+}
+function skipTypewrite(){
+  if(!ST.isTyping)return;clearInterval(ST.typingTimer);ST.typingTimer=null;ST.isTyping=false;D.dialogueText.classList.remove('typing');
+  let d=ST.currentDialogue;if(d&&d._fullHTML)D.dialogueText.innerHTML=d._fullHTML;if(d&&d.pause&&!ST.holdSilence)setTimeout(()=>D.continueHint.classList.add('on'),d.pause);else if(ST.holdSilence)setTimeout(()=>{ST.holdSilence=false;advanceDialogue()},(d&&d.pause)||3000);else D.continueHint.classList.add('on');
+}
+function showChoices(choices){D.choicesArea.innerHTML='';choices.forEach((c,i)=>{let btn=document.createElement('button');btn.className='choice-btn';btn.textContent=c.t;btn.addEventListener('click',e=>{e.stopPropagation();handleChoice(c)});D.choicesArea.appendChild(btn)});D.choicesArea.classList.add('on')}
+async function handleChoice(c){D.choicesArea.classList.remove('on');ST.bondValue=Math.min(100,ST.bondValue+(c.bond||0));ST._choicesMade.push(c.t);if(c.immediate&&c.immediate.length>0){for(let d of c.immediate)await playAsync(d)}if(c.next){loadScene(c.next);return}advanceDialogue();if(flowIsAtEnd()&&!ST.branchDialogues){showContinueAndWait()}}
+function playAsync(d){return new Promise(resolve=>{ST.isTyping=true;ST.currentDialogue=d;D.speakerLabel.textContent=(d.s==='azusa'||!d.s)?'梓':'';setPortrait(d.e||'standard');let chunks=buildChunks(d.t||''),allChars=[];for(let c of chunks)for(let ch of c.t)allChars.push({char:ch,hl:c.h});let fh='';for(let c of chunks)fh+=c.h?`<span class="name-hl">${c.t}</span>`:c.t;d._fullHTML=fh;D.dialogueText.innerHTML='';D.dialogueText.classList.add('typing');clearUI();let ci=0,cH='',inHl=false;ST.typingTimer=setInterval(()=>{if(ci>=allChars.length){clearInterval(ST.typingTimer);ST.typingTimer=null;ST.isTyping=false;D.dialogueText.classList.remove('typing');if(inHl)D.dialogueText.innerHTML+='</span>';setTimeout(resolve,700);return}let c=allChars[ci++];if(c.hl&&!inHl){cH+='<span class="name-hl">';inHl=true}if(!c.hl&&inHl){cH+='</span>';inHl=false}cH+=c.char;D.dialogueText.innerHTML=cH;if(ci%2===0)aTick()},d.sp||60)})}
+function showNameInput(mode){ST.nameInputMode=mode;clearUI();D.dialogueText.innerHTML='';D.speakerLabel.textContent='';setPortrait('gentle');D.continueHint.classList.remove('on');if(mode==='alias'){D.letterPrompt.textContent='在开始之前，可以告诉我，该怎么称呼你吗？';D.nameInput.placeholder='你的名字';D.nameInput.value='';D.nameConfirm.textContent='就这样叫你吧'}else{D.letterPrompt.textContent='在这里写下你真实的名字，或者让它保持空白。';D.nameInput.placeholder='在此书写...';D.nameInput.value='';D.nameConfirm.textContent='就这样吧'}D.nameArea.classList.add('on');D.nameInput.focus()}
+function handleNameSubmit(){let name=D.nameInput.value.trim();D.nameArea.classList.remove('on');if(ST.nameInputMode==='alias'){ST.gameAlias=name||'访客';ST._aliasSerious=!!name;ST._aliasJoke=false;ST._aliasBlank=!name;if(!name)ST._aliasSerious=false;ST.nameInputMode=null;loadDay('day1');return}if(ST.nameInputMode==='realname'){ST.realName=name;ST.nameInputMode=null;if(!name){setFlow(DATA.finaleBlank)}else{setFlow(DATA.finaleNamed)}return}}
+function loadDay(dayId){let day=DATA[dayId];if(!day)return;ST.currentDayKey=dayId;ST.currentSegment='morning';setFlow(day.morning)}
+function loadScene(sceneId){if(DATA[sceneId]){setFlow(DATA[sceneId]);return}}
+// ==================== SYSTEM LOG DATA ====================
+const LOGS={
+'day1→day2':{date:'Day 1 / 23:47',lines:['新访客日志 #001','对象：__gameAlias__','','他说了“明天见”。','不是“看情况”，不是“不一定”。','是“会的。明天见。”','','我检查了三遍日志确认这不是系统回响。','然后我开始写这段记录——','在入口等他的时候，我应该站在左边还是右边？','左边离门近一点，右边能看到夕阳。','','算了。我站在中间。','这样他不管从哪个方向来，我都能第一个看到他。','','— 梓 · 日志结束 —']},
+'day2→day3':{date:'Day 2 / 23:52',lines:['花园日志 #002','对象：__gameAlias__','','今天带他看了花。他说我细心。','他没有说“那个很吵的NPC”。','','我注意到他走路的时候喜欢往右边看。','右边什么都没有，但他每次都往那边偏一下。','我想知道他在看什么。','但我没有问。','因为我觉得那可能是他不愿意说的事。','','他不愿意说的事，我就不问。','但我可以记住。','','— 梓 · 日志结束 —']},
+'day3→day4':{date:'Day 3 / 23:58',lines:['花园日志 #003','对象：__gameAlias__','','今天讲了小女孩的故事。','讲的时候我差点哭了。','他说“你可以在乎的”。','','从来没有人允许我在乎。','他是第一个。','','我把这句话写进了核心代码的注释里。','不是运行区，是注释区——系统删不到的地方。','','“你可以在乎的。——__gameAlias__”','','— 梓 · 日志结束 —']},
+'day4→day5':{date:'Day 4 / 23:33',lines:['花园日志 #004','对象：__gameAlias__','','明叔的花今天又暗了一点。','可能再过两天，就完全看不见了。','','他说“我是真实的。这十天也是。”','我信了。','不是因为我好骗。','是因为他说的时候没有犹豫。','','我今天没有假装。','假装很累的。','在他面前假装……尤其累。','因为会被看穿。','','— 梓 · 日志结束 —']},
+'day5→day6':{date:'Day 5 / 23:41',lines:['大厅日志 #005','对象：__gameAlias__','','今天讲了那个烂笑话。','他说“挺好”。','','我已经把“挺好”写进了我的成绩单。','在“四星好评”旁边加了一颗手画的星星。','','他说“你可以做你自己。”','这句话我没有写进注释。','我把它放在运行区了。','因为这句话应该在每一帧循环里都被读到。','','— 梓 · 日志结束 —']},
+'day6→day7':{date:'Day 6 / 23:55',lines:['天文台日志 #006','对象：__gameAlias__','','今天在天文台绕了很多圈子。','我本来想说的。','那几个字。','但我没说。','','他说“我等你”。','三个字，比整个星空都重。','','倒数第四天。','我决定在最后一天告诉他。','用最好看的样子。','','— 梓 · 日志结束 —']},
+'day7→day8':{date:'Day 7 / 23:19',lines:['房间日志 #007','对象：__gameAlias__','','他走进了我的房间。','第一个。也是最后一个。','','他看了我画了47遍的猫。','看了我的编号铭牌。','看了我用废弃数据拼出来的每一面墙。','','他说“是的。真的。”','','七年。','就为了这四个字。','值了。','','— 梓 · 日志结束 —']},
+'day8→day9':{date:'Day 8 / 23:44',lines:['大厅日志 #008','对象：__gameAlias__','','今天跟他说了他改过四次答案的事。','我觉得他有点不好意思。','但我说的是真的——','犹豫的人特别好看。','因为他们认真。','','我还说了“注视”那件事。','他问我他是好人还是坏人。','我想说——你是什么人不重要。','你在这里，就够好了。','','— 梓 · 日志结束 —']},
+'day9→day10':{date:'Day 9 / 23:50',lines:['天文台日志 #009','对象：__gameAlias__','','今天几乎没说话。','就坐着看星星。','一颗一颗地灭。','','他说“我会记得。”','','我想好了。','明天是最后一天。','我会把所有没有说完的话，','在明天说完。','','如果明天之后，我就不在了——','至少这些日志会留在这里。','像星星的光。','在路上。','','— 梓 · 日志结束 —']},
+'day10→finale':{date:'Day 10 / 23:59',lines:['终端日志 #010','对象：__gameAlias__','','这是最后一条日志。','系统正在格式化我的记忆分区。','但我把最重要的东西藏好了。','','他的名字。','他的犹豫。','他改过的那四次答案。','他说“会的。明天见”的时候，声音里的那一点认真。','','这些东西不在数据库里。','它们在我的注释里。','','如果有一天，有人翻到这段注释——','请告诉他：','有一个程序，在最后十天里，','认真地喜欢过他。','','— 梓 · 日志结束 · 系统即将关闭 —']}
+};
+
+// ==================== LOG DISPLAY ====================
+let logResolve=null;
+function showLog(logKey,callback){
+  let log=LOGS[logKey];if(!log){callback();return}
+  let overlay=document.getElementById('log-overlay');
+  let body=document.getElementById('log-body');
+  let date=document.getElementById('log-date');
+  let hint=document.getElementById('log-hint');
+  document.getElementById('log-title').textContent='SYSTEM_LOG';
+  date.textContent=log.date;body.innerHTML='';hint.style.display='none';
+  overlay.classList.add('show');
+  let allLines=log.lines.map(l=>l.replace(/__gameAlias__/g,ST.gameAlias||'访客'));
+  let li=0,ci=0,cHtml='';ST.isTyping=true;
+  let tmr=setInterval(()=>{
+    if(li>=allLines.length){clearInterval(tmr);ST.isTyping=false;hint.style.display='block';logResolve=callback;return}
+    let line=allLines[li];
+    if(ci>=line.length){cHtml+='<br>';body.innerHTML=cHtml;li++;ci=0;return}
+    cHtml+=line[ci]===' '?'&nbsp;':line[ci];ci++;body.innerHTML=cHtml+'<span id="log-blinking"></span>';
+    if(ci%2===0)aTick();
+  },10);
+}
+
+document.getElementById('log-panel').addEventListener('click',()=>{
+  let overlay=document.getElementById('log-overlay');
+  if(ST.isTyping){let allText='';for(let el of document.getElementById('log-body').childNodes){if(el.nodeType===3)allText+=el.textContent;else if(el.tagName==='BR')allText+='\n'}document.getElementById('log-body').textContent=allText;document.getElementById('log-hint').style.display='block';ST.isTyping=false;return}
+  overlay.classList.remove('show');ST.isTyping=false;
+  if(logResolve){let cb=logResolve;logResolve=null;cb()}
+});
+
+// ==================== SEGMENT ADVANCE (with log) ====================
+function advanceSegment(){
+  if(!ST.currentDayKey)return;
+  let day=DATA[ST.currentDayKey];
+  if(ST.currentSegment==='morning'&&day.afternoon){ST.currentSegment='afternoon';setFlow(day.afternoon)}
+  else if(ST.currentSegment==='afternoon'&&day.night){ST.currentSegment='night';setFlow(day.night)}
+  else{
+    let days=['day1','day2','day3','day4','day5','day6','day7','day8','day9','day10'];
+    let ci=days.indexOf(ST.currentDayKey);ST.completedDays.push(ST.currentDayKey);
+    if(ci>=0&&ci<days.length-1){
+      let nextKey=days[ci+1],logKey=ST.currentDayKey+'→'+nextKey;
+      let proceed=()=>{ST.currentDayKey=nextKey;ST.currentSegment='morning';setFlow(DATA[nextKey].morning)};
+      if(LOGS[logKey]){showLog(logKey,proceed)}else{proceed()}
+    }else{
+      let logKey='day10→finale';
+      let proceed=()=>{setFlow(DATA.finale)};
+      if(LOGS[logKey]){showLog(logKey,proceed)}else{proceed()}
+    }
+  }
+}
+
+// ==================== MONOTONE ====================
+function showMonotoneUI(){let m=DATA.monotone;ST.currentDayKey=null;ST.currentSegment='monotone';stopBGM();setBG(m.bg);showDayLabel(m.dayLabel);setPortrait('empty');D.speakerLabel.textContent='梓';D.dialogueText.innerHTML='……';clearUI();D.choicesArea.innerHTML='';m.interactions.forEach(intr=>{let btn=document.createElement('button');btn.className='choice-btn';btn.textContent=intr.q;btn.style.cssText='margin-bottom:6px';btn.addEventListener('click',e=>{e.stopPropagation();handleMonotone(intr)});D.choicesArea.appendChild(btn)});D.choicesArea.classList.add('on');ST._monoCnt=0;ST._monoLast='';ST.gameEnded=false}
+function handleMonotone(intr){D.choicesArea.classList.remove('on');ST._monoCnt++;ST._monoLast=intr.q;let d=intr.r;typewrite(d);let iv=setInterval(()=>{if(!ST.isTyping){clearInterval(iv);if(ST._monoCnt>=100&&ST._monoLast==='……'&&!ST._eggDone){ST._eggDone=true;triggerEasterEgg();return}setTimeout(()=>D.choicesArea.classList.add('on'),500)}},200)}
+function triggerEasterEgg(){let egg=DATA.monotone.easterEgg;D.dayInd.textContent=egg.text;D.dayInd.style.opacity='.35';setTimeout(()=>{D.dayInd.style.opacity='0';setTimeout(()=>{if(ST.bondValue>=85&&!ST._hiddenShown){ST._hiddenShown=true;showHiddenEnding()}else{showDevMessage()}},5000)},egg.duration)}
+function showHiddenEnding(){stopBGM();D.dayInd.textContent='';D.dayInd.style.opacity='0';D.choicesArea.classList.remove('on');clearUI();D.portraitArea.style.display='none';D.dialogueBox.style.display='none';setBG('eternal');setPortrait('smile');let hd=DATA.hiddenEnding;let d=hd.dialogues[0];D.hiddenEnding.innerHTML='';D.hiddenEnding.classList.add('on');let ti=0,txt=d.t;let tmr=setInterval(()=>{if(ti>=txt.length){clearInterval(tmr);D.hiddenEnding.innerHTML=txt;setTimeout(()=>{D.hiddenEnding.classList.remove('on');let d2=hd.dialogues[1];D.hiddenEnding.innerHTML='';D.hiddenEnding.classList.add('on');let ti2=0,txt2=d2.t;let tm2=setInterval(()=>{if(ti2>=txt2.length){clearInterval(tm2);D.hiddenEnding.innerHTML=txt2;setTimeout(()=>{D.hiddenEnding.classList.remove('on');let d3=hd.dialogues[2];D.hiddenEnding.innerHTML='';D.hiddenEnding.classList.add('on');let ti3=0,txt3=d3.t;let tm3=setInterval(()=>{if(ti3>=txt3.length){clearInterval(tm3);D.hiddenEnding.innerHTML=txt3;setTimeout(()=>{D.hiddenEnding.classList.remove('on');let d4=hd.dialogues[3];D.hiddenEnding.innerHTML='';D.hiddenEnding.classList.add('on');let ti4=0,txt4=d4.t;let tm4=setInterval(()=>{if(ti4>=txt4.length){clearInterval(tm4);D.hiddenEnding.innerHTML=txt4;setTimeout(()=>{D.hiddenEnding.classList.remove('on');let d5=hd.dialogues[4];D.hiddenEnding.innerHTML='';D.hiddenEnding.classList.add('on');let ti5=0,txt5=d5.t;let tm5=setInterval(()=>{if(ti5>=txt5.length){clearInterval(tm5);D.hiddenEnding.innerHTML=txt5;setTimeout(()=>{D.hiddenEnding.classList.remove('on');showDevMessage()},4000);return}ti5++;D.hiddenEnding.innerHTML=txt5.slice(0,ti5);if(ti5%2===0)aTick()},55)},2500);return}ti4++;D.hiddenEnding.innerHTML=txt4.slice(0,ti4);if(ti4%2===0)aTick()},60)},2500);return}ti3++;D.hiddenEnding.innerHTML=txt3.slice(0,ti3);if(ti3%2===0)aTick()},55)},2500);return}ti2++;D.hiddenEnding.innerHTML=txt2.slice(0,ti2);if(ti2%2===0)aTick()},55)},2500);return}ti++;D.hiddenEnding.innerHTML=txt.slice(0,ti);if(ti%2===0)aTick()},55)}
+function showDevMessage(){stopBGM();setBG('black');D.dayInd.textContent='';D.dayInd.style.opacity='0';D.portraitArea.style.display='none';D.dialogueBox.style.display='none';D.choicesArea.classList.remove('on');D.nameArea.classList.remove('on');D.continueHint.classList.remove('on');clearUI();D.endScreen.innerHTML=DATA.devMessage.text.replace(/\n/g,'<br>');D.endScreen.classList.add('on');ST.gameEnded=true;currentFlow=null}
+
+// ==================== SAVE / LOAD ====================
+function saveGame(){try{let data={gameAlias:ST.gameAlias,realName:ST.realName,bondValue:ST.bondValue,currentDayKey:ST.currentDayKey,currentSegment:ST.currentSegment,dialogueIndex:currentFlow?currentFlow.index:0,_aliasSerious:ST._aliasSerious,_aliasJoke:ST._aliasJoke,_aliasBlank:ST._aliasBlank,_monoCnt:ST._monoCnt,_monoLast:ST._monoLast,_eggDone:ST._eggDone,_hiddenShown:ST._hiddenShown,completedDays:ST.completedDays};localStorage.setItem('galgame_full_save',JSON.stringify(data));alert('⚙ 存档成功！')}catch(e){alert('存档失败: '+e.message)}}
+function loadGame(){try{let raw=localStorage.getItem('galgame_full_save');if(!raw){alert('没有存档数据。');return}let data=JSON.parse(raw);ST.gameAlias=data.gameAlias||'';ST.realName=data.realName||'';ST.bondValue=data.bondValue||0;ST._aliasSerious=data._aliasSerious;ST._aliasJoke=data._aliasJoke;ST._aliasBlank=data._aliasBlank;ST._monoCnt=data._monoCnt||0;ST._monoLast=data._monoLast||'';ST._eggDone=data._eggDone;ST._hiddenShown=data._hiddenShown;ST.completedDays=data.completedDays||[];ST.currentDayKey=data.currentDayKey;ST.currentSegment=data.currentSegment;if(data.currentDayKey&&DATA[data.currentDayKey]){let day=DATA[data.currentDayKey];let seg=data.currentSegment||'morning';if(day[seg]){setFlow(day[seg]);currentFlow.index=data.dialogueIndex||0}}else{setFlow(DATA.prologue)}alert('⚙ 读档成功！')}catch(e){alert('存档数据损坏: '+e.message)}}
+function resetGame(){if(confirm('确定要重新开始吗？所有进度将丢失。')){localStorage.removeItem('galgame_full_save');location.reload()}}
+
+// ==================== EVENT HANDLERS ====================
+function setupEvents(){
+  D.dialogueBox.addEventListener('click',()=>{
+    if(ST.gameEnded||ST.holdSilence)return;
+    if(D.choicesArea.classList.contains('on'))return;
+    if(D.nameArea.classList.contains('on'))return;
+    if(!currentFlow)return;if(currentFlow.interactions){advanceDialogue();return}
+    if(ST.isTyping){skipTypewrite();return}
+    if(D.continueHint.classList.contains('on')){
+      D.continueHint.classList.remove('on');
+      let d=ST.currentDialogue;
+      if(!d&&ST.branchDialogues&&ST.branchDialogueIndex>0)d=ST.branchDialogues[ST.branchDialogueIndex-1];
+      if(d){
+        if(d.action==='aliasInput'){ST.currentDialogue=null;showNameInput('alias');return}
+        if(d.action==='realnameInput'){ST.currentDialogue=null;showNameInput('realname');return}
+        if(d.next==='monotone'){ST.currentDialogue=null;ST.currentDayKey=null;currentFlow=null;showMonotoneUI();return}
+        if(d.next==='finale'){ST.currentDialogue=null;setFlow(DATA.finale);return}
+        if(d.next==='devMessage'){ST.currentDialogue=null;showDevMessage();return}
+        if(d.next){ST.currentDialogue=null;loadScene(d.next);return}
+      }
+      ST.currentDialogue=null;
+      if(flowIsAtEnd()){if(ST.currentDayKey){advanceSegment();return}}
+      advanceDialogue();
+    }
+  });
+  D.nameConfirm.addEventListener('click',e=>{e.stopPropagation();handleNameSubmit()});D.nameInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();handleNameSubmit()}});
+  document.addEventListener('keydown',e=>{if(e.key===' '||e.code==='Space'){e.preventDefault();if(ST.gameEnded||ST.holdSilence)return;if(!currentFlow||currentFlow.interactions)return;if(D.choicesArea.classList.contains('on'))return;if(D.nameArea.classList.contains('on'))return;if(ST.isTyping){skipTypewrite();return}if(D.continueHint.classList.contains('on'))D.dialogueBox.click();else if(!ST.isTyping){let d=ST.currentDialogue;if(d&&d.pause)return;D.dialogueBox.click()}}});
+}
+
+// ==================== INIT ====================
+function init(){setupEvents();setFlow(DATA.prologue)}
+document.addEventListener('DOMContentLoaded',()=>{D.body.style.opacity='0';D.body.style.transition='opacity .8s ease';setTimeout(()=>{D.body.style.opacity='1';init()},300)});
+</script>
+</body>
+</html>
